@@ -2,8 +2,8 @@
 
 == 5.0.x
 
-* link:Migration-Guide-5.0.2_ja.asciidoc[5.0.1 to 5.0.2]
+* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.0.2_ja[5.0.1 to 5.0.2]
 
 == 5.1.x
 
-* link:Migration-Guide-5.1.0_ja.asciidoc[5.0.1 to 5.1.0]
+* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.1.0_ja[5.0.1 to 5.1.0]
