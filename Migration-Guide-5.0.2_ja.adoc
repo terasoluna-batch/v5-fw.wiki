@@ -1,0 +1,110 @@
+= 5.0.1から5.0.2への移行ガイド
+
+== 5.0.2での主な変更点
+
+5.0.2での主な変更点は以下のとおりです。
+
+* 共通ライブラリのバージョンアップ
+
+=== 共通のバージョンを5.0.1から5.0.2へバージョンアップ
+共通ライブラリのバージョンを5.0.1から5.0.2へバージョンアップしています。
+
+== 5.0.1から5.0.2への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|共通ライブラリを更新
+|*必須*
+|===
+
+=== [Step 1] 依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.0.1.RELEASE
+|**5.0.2.RELEASE**
+|===
+
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.1.RELEASE``から``5.0.2.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.0.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.0.2.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+*[Appendix]*
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
