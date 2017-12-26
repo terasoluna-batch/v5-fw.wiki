@@ -1,15 +1,15 @@
-= 5.0.1から5.0.2への移行ガイド
+= 5.0.1から5.0.3への移行ガイド
 
-== 5.0.2での主な変更点
+== 5.0.3での主な変更点
 
-5.0.2での主な変更点は以下のとおりです。
+5.0.3での主な変更点は以下のとおりです。
 
 * 共通ライブラリのバージョンアップ
 
-=== 共通のバージョンを5.0.1から5.0.2へバージョンアップ
-共通ライブラリのバージョンを5.0.1から5.0.2へバージョンアップしています。
+=== 共通のバージョンを5.0.1から5.0.3へバージョンアップ
+共通ライブラリのバージョンを5.0.1から5.0.3へバージョンアップしています。
 
-== 5.0.1から5.0.2への移行手順
+== 5.0.1から5.0.3への移行手順
 
 移行手順は、以下のとおりです。
 
@@ -45,7 +45,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
 
 |TERASOLUNA Batch Framework for Java Library
 |5.0.1.RELEASE
-|**5.0.2.RELEASE**
+|**5.0.3.RELEASE**
 |===
 
 
@@ -57,7 +57,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
 
 プロジェクトのpom.xmlを更新します。
 
-* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.1.RELEASE``から``5.0.2.RELEASE``に変更してください。
+* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.1.RELEASE``から``5.0.3.RELEASE``に変更してください。
 
 【変更前】
 [source, xml]
@@ -78,7 +78,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
   <properties>
   <!-- omitted -->
       <!-- dependency version -->
-      <terasoluna-fw-batch.version>5.0.2.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+      <terasoluna-fw-batch.version>5.0.3.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
   <!-- omitted -->
   </properties>
 ----
