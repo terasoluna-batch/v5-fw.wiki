@@ -2,7 +2,7 @@
 
 == 5.0.x
 
-* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.0.2_ja[5.0.1 to 5.0.2]
+* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.0.3_ja[5.0.1 to 5.0.3]
 
 == 5.1.x
 
