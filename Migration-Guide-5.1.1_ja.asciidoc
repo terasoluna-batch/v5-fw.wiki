@@ -1,12 +1,17 @@
-= 5.1.0から5.1.1への移行ガイド
+= 5.0.1から5.1.1への移行ガイド
 
 == 5.1.1での主な変更点
 
 5.1.1での主な変更点は以下のとおりです。
 
+* Spring IO Platformのバージョンを``Athens-SR2``から``Brussels-SR5``へバージョンアップ
 * Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップ
+* MyBatisを``3.4.2``から``3.4.5``へバージョンアップ
+* 共通ライブラリの一部仕様を変更
+* ブランクプロジェクトの改善
 
-=== Spring Frameworkのバージョンを4.3.11.RELEASEから4.3.14.RELEASEへバージョンアップ
+=== Spring IO PlatformのバージョンをAthens-SR2からBrussels-SR5、Spring Frameworkのバージョンを4.3.11.RELEASEから4.3.14.RELEASEへバージョンアップ
+Spring IO Platformのバージョンを``Athens-SR2``から``Brussels-SR5``へバージョンアップしています。 +
 Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップしています。 +
 このバージョンアップに伴い、以下の依存ライブラリについてバージョンが変更になります。
 
@@ -17,36 +22,102 @@ Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``�
 |更新後バージョン
 
 |spring-aop
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-beans
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-context
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-expression
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-core
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-tx
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
 |spring-jdbc
-|4.3.11.RELEASE
+|4.3.5.RELEASE
 |*4.3.14.RELEASE*
 
+|spring-batch-core
+|3.0.7.RELEASE
+|*3.0.8.RELEASE*
+
+|spring-batch-infrastructure
+|3.0.7.RELEASE
+|*3.0.8.RELEASE*
+
+|spring-retry
+|1.1.5.RELEASE
+|*1.2.1.RELEASE*
+
+|logback-classic
+|1.1.8
+|*1.1.11*
+
+|logback-core
+|1.1.8
+|*1.1.11*
+
+|jcl-over-slf4j
+|1.7.22
+|*1.7.25*
+
+|slf4j-api
+|1.7.22
+|*1.7.25*
+
+|hibernate-validator
+|5.2.4.Final
+|*5.3.5.Final*
+
+|jboss-logging
+|3.3.0.Final
+|*3.3.1.Final*
+
+|classmate
+|1.3.3
+|*1.3.4*
+
+|xstream
+|1.4.9
+|*1.4.10*
 |===
 
-== 5.1.0から5.1.1への移行手順
+=== MyBatisを3.4.2から3.4.5へバージョンアップ
+MyBatisを``3.4.2``から``3.4.5``へバージョンアップしています。
+
+=== 共通ライブラリの一部仕様を変更
+以下のように共通ライブラリの一部仕様を変更しています。
+
+* DBポーリング処理停止ファイルが既に存在する場合において、エラーメッセージにファイルパスを出力するように改善しています。
+* ``AsyncBatchDaemon``実行中にエラー発生した際のログメッセージを変更しています。
+* DBポーリング処理停止ファイルが同名のディレクトリで停止されてしまうため、ファイルのみに対応するよう改善しています。
+* JobExecutionIdの更新に失敗したときに出力されるWarningログに``jobExecutionId``も出力するように改善しています。
+* タイムスタンプに用いるクロックは、デフォルト設定では``systemDefaultZone``から取得していましたが、``java.time.Clock``を使用することで、 +
+特定の日時を指定したり、使用するシステムと異なるタイムゾーンを使用して試験を行うなど、用途に合わせてカスタマイズしたクロックを設定可能にしています。
+
+=== ブランクプロジェクトの改善
+以下のようにブランクプロジェクトの一部を変更しています。
+
+* ジョブのBean定義にある``<context:annotation-config/>``は冗長な定義のため、削除する変更をしています。 +
+削除の理由は、``<context:component-scan/>``を定義しており、省略が可能なためです。 +
+ただし、コンポーネントスキャンを使用したアノテーションベースのBean定義を行わない場合、かつアノテーションを使用して +
+Beanの依存性解決を行う場合は、``<context:annotation-config/>``タグの定義が必要となります。
+* 非同期実行時における停止ファイルについて、ファイルパスを変更しています。 +
+変更内容は、``batch-application.properties``のプロパティファイルについて、``async-batch-daemon.polling-stop-file-path``のパス名を「``/tmp/stop-async-batch-daemon``」に変更しています。
+
+== 5.0.1から5.1.1への移行手順
 
 移行手順は、以下のとおりです。
 
@@ -69,6 +140,13 @@ Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``�
 |依存ライブラリを更新
 |*必須*
 
+|2.
+|ジョブのBean定義における冗長な定義を削除
+|*任意*
+
+|3.
+|非同期実行における停止ファイルのファイルパスの変更
+|*任意*
 |===
 
 === [Step 1] 依存ライブラリを更新
@@ -81,10 +159,21 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライ
 |変更前のバージョン
 |変更後のバージョン
 
+|TERASOLUNA Batch Framework for Java Library
+|5.0.1.RELEASE
+|**5.1.1.RELEASE**
+
+|Spring IO Platform
+|Athens-SR2
+|**Brussels-SR5**
+
 |Spring Framework
 |4.3.11.RELEASE (Brussels-SR5)
 |**4.3.14.RELEASE**
 
+|mybatis
+|3.4.2
+|**3.4.5**
 |===
 
 
@@ -96,7 +185,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライ
 
 プロジェクトのpom.xmlを更新します。
 
-* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.3.RELEASE``から``5.0.4.RELEASE``に変更してください。
+* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.1.RELEASE``から``5.1.1.RELEASE``に変更してください。
 
 【変更前】
 [source, xml]
@@ -105,7 +194,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライ
   <properties>
   <!-- omitted -->
       <!-- dependency version -->
-      <terasoluna-fw-batch.version>5.1.0.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+      <terasoluna-fw-batch.version>5.0.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
   <!-- omitted -->
   </properties>
 ----
@@ -192,6 +281,113 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライ
           <!-- omitted -->
       </dependencies>
   </dependencyManagement>
+----
+
+* <properties>セクションの<io.spring.platform.version>のプロパティ値をAthens-SR2からBrussels-SR5に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <io.spring.platform.version>Athens-SR2</io.spring.platform.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <io.spring.platform.version>Brussels-SR5</io.spring.platform.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+* <properties>セクションの<mybatis.version>のプロパティ値を3.4.2から3.4.5に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <mybatis.version>3.4.2</mybatis.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <mybatis.version>3.4.5</mybatis.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+=== [Step 2] ジョブのBean定義における冗長な定義を削除
+
+ジョブのBean定義に``<context:component-scan/>``を定義しているため、``<context:annotation-config/>``は冗長なので削除してください。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+プロジェクトのMETA-INF/jobs/job01.xmlを更新します。
+
+[source, xml]
+.META-INF/jobs/job01.xml
+----
+<!-- ommited -->
+<import resource="classpath:META-INF/spring/job-base-context.xml"/>
+
+    <context:annotation-config/> <!-- ### Need to delete line ### -->
+    <context:component-scan base-package="xxxxxx.yyyyyy.zzzzzz.projectName.job01" />
+<!-- ommited -->
+----
+
+=== [Step 3] 非同期実行の停止ファイルにおけるファイルパスの変更
+
+``batch-application.properties``のプロパティファイルについて、``async-batch-daemon.polling-stop-file-path``の +
+パス名を「``/tmp/stop-async-batch-daemon``」に変更してください。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+プロジェクトの``resources/batch-application.properties``を更新します。
+
+【変更前】
+[source, xml]
+.resources/batch-application.properties
+----
+<!-- ommited -->
+# TERASOLUNA AsyncBatchDaemon settings.
+<!-- ommited -->
+async-batch-daemon.polling-stop-file-path=/tmp/end-async-batch-daemon <!-- ### Need to edit ### -->
+----
+
+【変更後】
+[source, xml]
+.resources/batch-application.properties
+----
+# TERASOLUNA AsyncBatchDaemon settings.
+<!-- ommited -->
+async-batch-daemon.polling-stop-file-path=/tmp/stop-async-batch-daemon <!-- ### Need to edit ### -->
 ----
 
 *[Appendix]*

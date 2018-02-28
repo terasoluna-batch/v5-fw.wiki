@@ -1,15 +1,17 @@
-= 5.0.3から5.0.4への移行ガイド
+= 5.0.1から5.0.4への移行ガイド
 
 == 5.0.4での主な変更点
 
 5.0.4での主な変更点は以下のとおりです。
 
 * 共通ライブラリのバージョンアップ
+* Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップ
 
-=== 共通のバージョンを5.0.3から5.0.4へバージョンアップ
-共通ライブラリのバージョンを5.0.3から5.0.4へバージョンアップしています。
+=== 共通のライブラリバージョンを5.0.1から5.0.4へ、Spring Frameworkのバージョンを4.3.11.RELEASEから4.3.14.RELEASEへバージョンアップ
+共通ライブラリのバージョンを5.0.1から5.0.4へバージョンアップしています。 +
+Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップしています。 +
 
-== 5.0.3から5.0.4への移行手順
+== 5.0.1から5.0.4への移行手順
 
 移行手順は、以下のとおりです。
 
@@ -44,7 +46,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
 |変更後のバージョン
 
 |TERASOLUNA Batch Framework for Java Library
-|5.0.3.RELEASE
+|5.0.1.RELEASE
 |**5.0.4.RELEASE**
 |===
 
@@ -57,7 +59,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
 
 プロジェクトのpom.xmlを更新します。
 
-* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.3.RELEASE``から``5.0.4.RELEASE``に変更してください。
+* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.1.RELEASE``から``5.0.4.RELEASE``に変更してください。
 
 【変更前】
 [source, xml]
@@ -66,7 +68,7 @@ TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新して
   <properties>
   <!-- omitted -->
       <!-- dependency version -->
-      <terasoluna-fw-batch.version>5.0.3.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+      <terasoluna-fw-batch.version>5.0.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
   <!-- omitted -->
   </properties>
 ----
