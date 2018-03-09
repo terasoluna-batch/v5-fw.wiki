@@ -5,11 +5,48 @@
 5.0.4での主な変更点は以下のとおりです。
 
 * 共通ライブラリのバージョンアップ
-* Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップ
+* Spring Frameworkのバージョンを``4.3.14.RELEASE``へバージョンアップ
 
-=== 共通のライブラリバージョンを5.0.1から5.0.4へ、Spring Frameworkのバージョンを4.3.11.RELEASEから4.3.14.RELEASEへバージョンアップ
+=== 共通のライブラリバージョンを5.0.1から5.0.4へ、Spring Frameworkのバージョンを4.3.14.RELEASEへバージョンアップ
 共通ライブラリのバージョンを5.0.1から5.0.4へバージョンアップしています。 +
-Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップしています。 +
+Spring Frameworkのバージョンを``4.3.14.RELEASE``へバージョンアップしています。 +
+このバージョンアップに伴い、以下の依存ライブラリについてバージョンが変更になります。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-beans
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-context
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-expression
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-core
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-tx
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|spring-jdbc
+|4.3.5.RELEASE
+|*4.3.14.RELEASE*
+
+|===
 
 == 5.0.1から5.0.4への移行手順
 

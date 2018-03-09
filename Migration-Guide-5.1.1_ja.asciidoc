@@ -5,14 +5,14 @@
 5.1.1での主な変更点は以下のとおりです。
 
 * Spring IO Platformのバージョンを``Athens-SR2``から``Brussels-SR5``へバージョンアップ
-* Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップ
+* Spring Frameworkのバージョンを``4.3.14.RELEASE``へバージョンアップ
 * MyBatisを``3.4.2``から``3.4.5``へバージョンアップ
 * 共通ライブラリの一部仕様を変更
 * ブランクプロジェクトの改善
 
-=== Spring IO PlatformのバージョンをAthens-SR2からBrussels-SR5、Spring Frameworkのバージョンを4.3.11.RELEASEから4.3.14.RELEASEへバージョンアップ
+=== Spring IO PlatformのバージョンをAthens-SR2からBrussels-SR5、Spring Frameworkのバージョンを4.3.14.RELEASEへバージョンアップ
 Spring IO Platformのバージョンを``Athens-SR2``から``Brussels-SR5``へバージョンアップしています。 +
-Spring Frameworkのバージョンを``4.3.11.RELEASE``から``4.3.14.RELEASE``へバージョンアップしています。 +
+Spring Frameworkのバージョンを``4.3.14.RELEASE``へバージョンアップしています。 +
 このバージョンアップに伴い、以下の依存ライブラリについてバージョンが変更になります。
 
 [cols="20,30,30", options="header"]
