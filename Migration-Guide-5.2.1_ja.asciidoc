@@ -1,0 +1,593 @@
+= 5.1.1から5.2.1への移行ガイド
+
+== 5.2.1での主な変更点
+
+5.2.1での主な変更点は以下のとおりです。
+
+* Spring IO Platformの``Brussels-SR5``からSpring Boot Dependenciesの``2.1.2.RELEASE``へ移行
+* Spring Frameworkのバージョンを``4.3.14.RELEASE``から``5.1.4.RELEASE``へバージョンアップ
+* Spring Batchのバージョンを``3.0.8.RELEASE``から``4.1.1.RELEASE``へバージョンアップ
+* JDK11に対応
+* Spring Boot Dependenciesおよび、JDK11対応に伴う依存関係の変更
+* MyBatisを``3.4.5``から``3.5.0``へバージョンアップ
+* 共通ライブラリの一部仕様を変更
+
+=== Spring IO Platformの``Brussels-SR5``から、Spring Boot Dependenciesの``2.1.2.RELEASE``へ移行
+Spring IO Platformが2019年4月にEOLを迎えるため、Spring IO Platformの利用を廃止し、Spring Boot Dependenciesによる依存関係解決を行うように変更しています。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.1.4.RELEASE``へバージョンアップとなります。 +
+加えて、以下の依存ライブラリについてバージョンが変更になります。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-beans
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-context
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-expression
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-core
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-tx
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-jdbc
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-oxm
+|4.3.14.RELEASE
+|*5.1.4.RELEASE*
+
+|spring-batch-core
+|3.0.8.RELEASE
+|*4.1.1.RELEASE*
+
+|spring-batch-infrastructure
+|3.0.8.RELEASE
+|*4.1.1.RELEASE*
+
+|spring-retry
+|1.2.1.RELEASE
+|*1.2.3.RELEASE*
+
+|javax.batch-api
+|1.0.1
+|*1.0*
+
+|logback-classic
+|1.1.11
+|*1.2.3*
+
+|validation-api
+|1.0.0.Final
+|*2.0.1.Final*
+
+|hibernate-validator
+|5.3.5.Final
+|*6.0.14.Final*
+
+|commons-dbcp2
+|2.1.1
+|*2.5.0*
+|===
+
+Spring Boot Dependenciesへの移行に伴い、Spring IO Platformで定義されていた依存関係が削除されている場合があります。 +
+詳細は割愛しますが、依存関係の差分については、公式リファレンス(Spring IO Platformは link:https://docs.spring.io/platform/docs/Brussels-SR5/reference/htmlsingle/#appendix-dependency-versions[Appendix A. Dependency versions], Spring Boot Dependenciesは link:https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#appendix-dependency-versions[Appendix F. Dependency versions])を確認してください。
+
+=== JDK11に対応
+以下の背景から、JDK11に対応しました。
+
+* Spring 5.１では、JDK 8とJDK 11をサポートしている
+* Oracle JDK 8は2019年1月に無償の公式アップデートが終了、2022年3月にプレミアサポート終了、2025年3月にエクステンドサポート終了、以降はJDK 11以降のLTSでサポートされる
+
+共通ライブラリは、JDK8でビルドしたものをMaven Centralで配布しています。
+TERASOLUNAが提供する共通ライブラリ以外の資材(link:https://github.com/terasoluna-batch/v5-sample[ブランクとサンプル]および、link:https://github.com/terasoluna-batch/v5-tutorial[チュートリアルアプリケーション])は、JDK8でビルドした共通ライブラリを使用し、Java8とJava11で動作検証しています。(下表参照)
+
+[cols="30,30,20,20", options="header"]
+.動作検証対応状況
+|===
+|成果物
+|成果物をビルドした +
+JDKバージョン
+|JDK8での +
+動作検証
+|JDK11での +
+動作検証
+
+|共通ライブラリ
+|OpenJDK 1.8.0_161
+|icon:check[]
+|icon:check[]
+
+.2+.^|共通ライブラリ以外の資材
+|OpenJDK 1.8.0_161
+|icon:check[]
+|-
+
+|OpenJDK 11.0.2
+|-
+|icon:check[]
+
+|===
+
+=== Spring Boot Dependenciesおよび、JDK11対応に伴う依存関係の変更
+Spring Boot Dependenciesおよび、JDK11対応に伴い、一部の依存関係の変更と追加があります。 +
+入力チェックやXMLファイルの入出力を行っている場合は、依存関係の変更と追加が必要になるため、必要に応じて対応してください。
+
+変更内容は以下のとおりです。
+
+[cols="25,75", options="header"]
+|===
+|ライブラリ名
+|変更内容
+
+|hibernate-validator
+|groupIdを``org.hibernate``から``org.hibernate.validator``へ変更
+
+|jaxb-api
+|新規追加
+
+|jaxb-core
+|新規追加
+
+|jaxb-impl
+|新規追加
+|===
+
+=== MyBatisを3.4.5から3.5.0へバージョンアップ
+MyBatisを``3.4.5``から``3.5.0``へバージョンアップしています。 +
+これに伴い、mybatis関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.4.5
+|**3.5.0**
+
+|mybatis-spring
+|1.3.1
+|**2.0.0**
+
+|mybatis-typehandlers-jsr310
+|1.0.2
+|**廃止**
+|===
+
+[NOTE]
+====
+``typehandlers-jsr310``はmybatisのcoreライブラリにマージされたため、依存関係から除外しました。 +
+詳細は、link:https://github.com/mybatis/mybatis-3/pull/974[mybatis/mybatis-3#974]を参照してください。
+====
+
+=== 共通ライブラリの一部仕様を変更
+以下のように共通ライブラリの一部仕様を変更しています。
+
+* DBポーリング処理で、終了ファイル作成直後に実行されていたApplicationContextの破棄を遅延させるように変更しています。
+
+== 5.1.1から5.2.1への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|依存ライブラリを更新
+|*必須*
+
+|2.
+|JDKのコンパイラバージョンを11に変更
+|*条件付き必須*
+
+|3.
+|入力チェック、XMLファイルアクセスの依存ライブラリ変更
+|*任意*
+|===
+
+=== [Step 1] 依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.1.1.RELEASE
+|**5.2.1.RELEASE**
+
+|Spring IO Platform
+|Brussels-SR5
+|**廃止**
+
+|Spring Boot Dependencies
+|-
+|**2.1.2.RELEASE**
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* properties要素にある、terasoluna-fw-batch.versionの内容を``5.1.1.RELEASE``から``5.2.1.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.1.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.2.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+* dependencyManagement要素にある、groupIdの内容が``io.spring.platform``の依存関係を削除し、groupIdの内容が``org.springframework.boot``の依存関係を以下のとおり追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+          <dependency>
+              <groupId>io.spring.platform</groupId>
+              <artifactId>platform-bom</artifactId>
+              <version>${io.spring.platform.version}</version>
+              <type>pom</type>
+              <scope>import</scope>
+          </dependency>
+          <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+          <dependency>
+              <groupId>org.springframework.boot</groupId>
+              <artifactId>spring-boot-dependencies</artifactId>
+              <version>${org.springframework.boot.version}</version>
+              <type>pom</type>
+              <scope>import</scope>
+          </dependency>
+          <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+* properties要素のio.spring.platform.versionを削除して、org.springframework.boot.versionを追加し、内容を``2.1.2.RELEASE``としてください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <io.spring.platform.version>Brussels-SR5</io.spring.platform.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+<!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.1.2.RELEASE</org.springframework.boot.version> <!-- ### Need to edit ### -->
+<!-- omitted -->
+</properties>
+----
+
+* dependencyManagement要素からgroupIdが``org.springframework``、artifactIdが``spring-framework-bom``の依存関係を削除してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+          <dependency>
+              <groupId>org.springframework</groupId>
+              <artifactId>spring-framework-bom</artifactId>
+              <version>${spring-framework-bom.version}</version>
+              <type>pom</type>
+              <scope>import</scope>
+          </dependency>
+          <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+      <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+* properties要素のspring-framework-bom.versionを削除してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <spring-framework-bom.version>4.3.14.RELEASE</spring-framework-bom.version> <!-- ### Need to delete ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+  <!-- omitted -->
+  </properties>
+----
+
+=== [Step 2] JDKのコンパイラバージョンを11に変更
+
+JDK11でコンパイルする場合は、プロジェクトのpom.xmlで利用するJDKのバージョンを``11``に変更してください。
+
+*[手順の必要なケース]*
+
+この対応はJDK11でコンパイルする場合に必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <java-version>1.8</java-version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <java-version>11</java-version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+=== [Step 3] 入力チェック、XMLファイルアクセスの依存ライブラリ変更
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* dependencies要素にある、artifactIdの内容が``hibernate-validator``のgroupIDの内容を``org.hibernate``から``org.hibernate.validator``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencies>
+  <!-- omitted -->
+      <dependency>
+          <groupId>org.hibernate</groupId> <!-- ### Need to edit ### -->
+          <artifactId>hibernate-validator</artifactId>
+      </dependency>
+  <!-- omitted -->
+  </dependencies>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+<!-- omitted -->
+    <dependency>
+        <groupId>org.hibernate.validator</groupId> <!-- ### Need to edit ### -->
+        <artifactId>hibernate-validator</artifactId>
+    </dependency>
+<!-- omitted -->
+</dependencies>
+----
+
+* dependencyManagement要素にartifactIdの内容が``jaxb-core``の依存関係と``jaxb-impl``の依存関係を以下のとおり追加してください。
+
+[NOTE]
+====
+artifactIdの内容が``jaxb-api``の依存関係は、``Spring Boot Dependencies``に定義されているため、dependencyManagement要素に追加する必要はありません。
+====
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+      <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+      <!-- omitted -->
+          <dependency>
+              <groupId>com.sun.xml.bind</groupId>
+              <artifactId>jaxb-core</artifactId>
+              <version>${jaxb-core.version}</version>
+          </dependency>
+          <dependency>
+               <groupId>com.sun.xml.bind</groupId>
+               <artifactId>jaxb-impl</artifactId>
+               <version>${jaxb-impl.version}</version>
+          </dependency>
+      <!-- omitted -->
+</dependencies>
+----
+
+* dependencies要素にartifactIdの内容が``jaxb-api``の依存関係と、``jaxb-core``の依存関係、および``jaxb-impl``の依存関係を以下のとおり追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencies>
+  <!-- omitted -->
+  </dependencies>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <dependencies>
+  <!-- omitted -->
+      <dependency>
+          <groupId>javax.xml.bind</groupId>
+          <artifactId>jaxb-api</artifactId>
+      </dependency>
+      <dependency>
+          <groupId>com.sun.xml.bind</groupId>
+          <artifactId>jaxb-core</artifactId>
+      </dependency>
+      <dependency>
+          <groupId>com.sun.xml.bind</groupId>
+          <artifactId>jaxb-impl</artifactId>
+      </dependency>
+  </dependencies>
+----
+
+* properties要素にjaxb-core.versionと、jaxb-impl.versionを以下のとおり
+追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <jaxb-core.version>2.3.0.1</jaxb-core.version> <!-- ### Need to edit ### -->
+      <jaxb-impl.version>2.3.2</jaxb-impl.version> <!-- ### Need to edit ### -->
+  </properties>
+----
+
+*[Appendix]*
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。

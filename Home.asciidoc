@@ -1,9 +1,14 @@
 = Migrating Guide
 
-== 5.0.x
+== 5.2.x
 
-* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.0.4_ja[5.0.1 to 5.0.4]
+* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.2.1_ja[5.1.1 to 5.2.1]
 
 == 5.1.x
 
 * https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.1.1_ja[5.0.1 to 5.1.1]
+
+== 5.0.x
+
+* https://github.com/terasoluna-batch/v5-fw/wiki/Migration-Guide-5.0.4_ja[5.0.1 to 5.0.4]
+
