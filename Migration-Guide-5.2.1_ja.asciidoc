@@ -114,17 +114,17 @@ JDKバージョン
 
 |共通ライブラリ
 |OpenJDK 1.8.0_161
-|icon:check[]
-|icon:check[]
+|検証済み
+|検証済み
 
 .2+.^|共通ライブラリ以外の資材
 |OpenJDK 1.8.0_161
-|icon:check[]
+|検証済み
 |-
 
 |OpenJDK 11.0.2
 |-
-|icon:check[]
+|検証済み
 
 |===
 
