@@ -1,0 +1,407 @@
+= 5.2.1から5.3.0への移行ガイド
+
+== 5.3.0の主な変更点
+
+5.3.0での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``2.1.2.RELEASE``から``2.2.4.RELEASE``へバージョンアップ
+* Spring Frameworkのバージョンを``5.1.4.RELEASE``から``5.2.3.RELEASE``へバージョンアップ
+* Spring Batchのバージョンを``4.1.1.RELEASE``から``4.2.1.RELEASE``へバージョンアップ
+* MyBatisを``3.5.0``から``3.5.3``へバージョンアップ
+
+=== Spring Boot Dependenciesのバージョンを``2.1.2.RELEASE``から``2.2.4.RELEASE``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``2.1.2.RELEASE``から``2.2.4.RELEASE``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.2.3.RELEASE``へバージョンアップとなります。 +
+加えて、以下の依存ライブラリについてバージョンが変更になります。
+
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-beans
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-context
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-expression
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-core
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-tx
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-jdbc
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-oxm
+|4.3.14.RELEASE
+|*5.2.3.RELEASE*
+
+|spring-batch-core
+|4.1.1.RELEASE
+|*4.2.1.RELEASE*
+
+|spring-batch-infrastructure
+|4.1.1.RELEASE
+|*4.2.1.RELEASE*
+
+|spring-retry
+|1.2.3.RELEASE
+|*1.2.5.RELEASE*
+
+|jcl-over-slf4j
+|1.7.25
+|*1.7.30*
+
+|slf4j-api
+|1.7.25
+|*1.7.30*
+
+|hibernate-validator
+|6.0.14.Final
+|*6.0.18.Final*
+
+|commons-dbcp2
+|2.5.0
+|*2.7.0*
+|===
+
+=== MyBatisを3.5.0から3.5.3へバージョンアップ
+MyBatisを``3.5.0``から``3.5.3``へバージョンアップしています。 +
+これに伴い、mybatis関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.5.0
+|**3.5.3**
+
+|mybatis-spring
+|2.0.0
+|**2.0.3**
+|===
+
+== 5.2.1から5.3.0への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|依存ライブラリを更新
+|*必須*
+
+|2.
+|Maven CentralのURLをHTTPS化
+|*必須*
+
+|3.
+|Spring XSDのURLをHTTPS化
+|*推奨*
+|===
+
+=== [Step 1] 依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.2.1.RELEASE
+|*5.3.0.RELEASE*
+
+|Spring Boot Dependencies
+|2.1.2.RELEASE
+|**2.2.4.RELEASE**
+
+|Expression Language 3.0 API
+|-
+|*3.0.0*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* ``<properties>``要素にある、``<terasoluna-fw-batch.version>``の内容を``5.2.1.RELEASE``から``5.3.0.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.2.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.3.0.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+* ``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``2.1.2.RELEASE``から``2.2.4.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <org.springframework.boot.version>2.1.2.RELEASE</org.springframework.boot.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <org.springframework.boot.version>2.2.4.RELEASE</org.springframework.boot.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+* ``<properties>``要素に``<javax.el.version>``を追加し、内容を``3.0.0``としてください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+<!-- omitted -->
+    <!-- dependency version -->
+    <javax.el.version>3.0.0</javax.el.version> <!-- ### Need to edit ### -->
+<!-- omitted -->
+</properties>
+----
+
+* ``<dependencyManagement>``要素に``<groupId>``が``org.glassfish``、``<artifactId>``が``javax.el``の依存関係を追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+      <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <dependencyManagement>
+      <dependencies>
+          <!-- omitted -->
+          <dependency>
+              <groupId>org.glassfish</groupId>
+              <artifactId>javax.el</artifactId>
+              <version>${javax.el.version}</version>
+          </dependency>
+          <!-- omitted -->
+      </dependencies>
+  </dependencyManagement>
+----
+
+=== [Step 2] Maven CentralのURLをHTTPS化
+
+Maven CentralのURLをHTTPからHTTPSに更新してください。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* ``<repositories>``要素にある、``<id>``が``central``の``<url>``にあるHTTPプロトコルを``http``から``https``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <repositories> 
+      <!-- === TERASOLUNA Batch RELEASES Repository === -->
+      <repository>
+          <releases>
+          </releases>
+          <snapshots>
+              <enabled>false</enabled>
+          </snapshots>
+          <id>central</id>
+          <name>Maven Central repository</name>
+          <url>http://repo1.maven.org/maven2/</url>
+      </repository>
+      <!-- omitted -->
+  </repositories> 
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <repositories> 
+      <!-- === TERASOLUNA Batch RELEASES Repository === -->
+      <repository>
+          <releases>
+          </releases>
+          <snapshots>
+              <enabled>false</enabled>
+          </snapshots>
+          <id>central</id>
+          <name>Maven Central repository</name>
+          <url>https://repo1.maven.org/maven2/</url>
+      </repository>
+      <!-- omitted -->
+  </repositories> 
+----
+
+=== [Step 3] Spring XSDのURLをHTTPS化
+
+Spring XSDのURLをHTTPからHTTPSに更新してください。
+
+*[手順の必要なケース]*
+
+この対応は推奨です。
+
+*[変更方法]*
+
+Bean定義のXMLを更新します。
+
+* ``<beans>``要素の``xsi:schemaLocation``属性に定義したSpring XSD URLのHTTPプロトコルを``http``から``https``に変更してください。
+
+【変更前】
+[source, xml]
+.Bean定義.xml (例としてlaunch-context.xmlを掲載)
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+            http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd
+            http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd
+            http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd">
+      <!-- omitted -->
+</beans> 
+----
+
+【変更後】
+[source, xml]
+.Bean定義.xml (例としてlaunch-context.xmlを掲載)
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+            http://www.springframework.org/schema/batch https://www.springframework.org/schema/batch/spring-batch.xsd
+            http://www.springframework.org/schema/util https://www.springframework.org/schema/util/spring-util.xsd
+            http://www.springframework.org/schema/jdbc https://www.springframework.org/schema/jdbc/spring-jdbc.xsd">
+      <!-- omitted -->
+</beans> 
+----
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
