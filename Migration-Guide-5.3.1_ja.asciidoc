@@ -1,0 +1,232 @@
+= 5.3.0から5.3.1への移行ガイド
+
+== 5.3.1の主な変更点
+
+5.3.1での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``2.2.4.RELEASE``から``2.2.12.RELEASE``へバージョンアップ
+* Spring Frameworkのバージョンを``5.2.3.RELEASE``から``5.2.12.RELEASE``へバージョンアップ
+* Spring Batchのバージョンを``4.2.1.RELEASE``から``4.2.5.RELEASE``へバージョンアップ
+
+=== Spring Boot Dependenciesのバージョンを``2.2.4.RELEASE``から``2.2.12.RELEASE``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``2.2.4.RELEASE``から``2.2.12.RELEASE``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.2.12.RELEASE``へバージョンアップとなります。 +
+加えて、以下の依存ライブラリについてバージョンが変更になります。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-beans
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-context
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-expression
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-core
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-tx
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-jdbc
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-oxm
+|5.2.3.RELEASE
+|*5.2.12.RELEASE*
+
+|spring-batch-core
+|4.2.1.RELEASE
+|*4.2.5.RELEASE*
+
+|spring-batch-infrastructure
+|4.2.1.RELEASE
+|*4.2.5.RELEASE*
+
+|hibernate-validator
+|6.0.18.Final
+|*6.0.21.Final*
+
+|postgresql
+|42.2.9
+|*42.2.18*
+
+|jackson-databind
+|2.10.2
+|*2.10.5.1*
+|===
+
+== 5.3.0から5.3.1への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|依存ライブラリを更新
+|*必須*
+
+|2.
+|JobRepositoryの性能問題への対策を取り消し
+|*条件付き必須*
+|===
+
+=== [Step 1] 依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.3.0.RELEASE
+|*5.3.1.RELEASE*
+
+|Spring Boot Dependencies
+|2.2.4.RELEASE
+|**2.2.12.RELEASE**
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+[NOTE]
+.プロパティ名の変更
+====
+5.3.0.RELEASE以前の移行ガイドではTERASOLUNA Batch Framework for Java Libraryのバージョンを示すプロパティ名を
+``<terasoluna-fw-batch.version>``としていましたが、本バージョン以降ではブランクプロジェクトに合わせ``<terasoluna-batch.version>``と表記します。
+
+pom.xmlの変数参照で``${terasoluna-fw-batch.version}``が使用されている場合、``${terasoluna-batch.version}``に合わせてください。
+====
+
+* ``<properties>``要素にある、``<terasoluna-batch.version>``の内容を``5.3.0.RELEASE``から``5.3.1.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-batch.version>5.3.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-batch.version>5.3.1.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+* ``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``2.2.4.RELEASE``から``2.2.12.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <org.springframework.boot.version>2.2.4.RELEASE</org.springframework.boot.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <org.springframework.boot.version>2.2.12.RELEASE</org.springframework.boot.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+=== [Step 2] JobRepositoryの性能問題への対策を取り消し
+
+TERASOLUNA Batch 5.3.0.RELEASEが利用するSpring Batch 4.2.1.RELEASEではJobRepositoryの性能問題が存在したため、これに対してプロジェクト側での対策の実施を推奨していました。 +
+Spring Batch 4.2.4.RELEASEでこの問題が改善されたため、TERASOLUNA Batch 5.3.1.RELEASEではプロジェクト側での対策は不要となります。 +
+本性能問題および対策についての詳細は、以下の記述を参照してください。
+
+* link:https://terasoluna-batch.github.io/guideline/5.3.1.RELEASE/ja/single_index.html#Ch07_JobManagement_Overview_JobExecutionManagement_Function[TERASOLUNA Batch 5.x 開発ガイドライン「7.1.1.1. Spring Batch が提供する機能」]
+  の「Spring BatchのバージョンアップによるJobRepositoryの性能問題の修正」
+
+*[手順の必要なケース]*
+
+上記の記述を参考に、本性能問題への対策が行われているか判断してください。 +
+プロジェクト内で開発ガイドラインに沿った対策が行われている場合、対応が必要となります。
+
+*[変更方法]*
+
+TERASOLUNA Batch 5.3.0.RELEASEを利用する際に行った本性能問題への対策（DAOの実装等）を取り消してください。
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
