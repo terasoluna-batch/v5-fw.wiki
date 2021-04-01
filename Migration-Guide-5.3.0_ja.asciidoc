@@ -23,35 +23,35 @@ Spring Boot Dependenciesのバージョンを``2.1.2.RELEASE``から``2.2.4.RELE
 |更新後バージョン
 
 |spring-aop
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-beans
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-context
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-expression
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-core
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-tx
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-jdbc
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-oxm
-|4.3.14.RELEASE
+|5.1.4.RELEASE
 |*5.2.3.RELEASE*
 
 |spring-batch-core
