@@ -1,0 +1,209 @@
+= 5.0.0から5.0.1への移行ガイド
+
+== 5.0.1での主な変更点
+
+5.0.1での主な変更点は以下のとおりです。
+
+* 共通ライブラリのバージョンアップ
+
+=== 共通ライブラリのバージョンアップ
+
+共通のライブラリバージョンを5.0.0から5.0.1へバージョンアップしています。
+なお、Spring Frameworkのバージョンは ``4.3.5.RELEASE`` から変化はありません。
+
+== 5.0.0から5.0.1への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|共通ライブラリを更新
+|*必須*
+
+|2.
+|databaseIdProvider定義の追加
+|*条件付き必須*
+
+|3.
+|BatchJobRequestMapperの名称変更に伴う更新
+|*条件付き必須*
+
+|4.
+|Bean定義のファイルパス記述の変更
+|*推奨*
+|===
+
+=== [Step 1] 依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.0.0.RELEASE
+|**5.0.1.RELEASE**
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+* <properties>セクションの<terasoluna-fw-batch.version>のプロパティ値を``5.0.0.RELEASE``から``5.0.1.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.0.0.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+  <properties>
+  <!-- omitted -->
+      <!-- dependency version -->
+      <terasoluna-fw-batch.version>5.0.1.RELEASE</terasoluna-fw-batch.version> <!-- ### Need to edit ### -->
+  <!-- omitted -->
+  </properties>
+----
+
+=== [Step 2] databaseIdProvider定義の追加
+
+*[手順の必要なケース]*
+
+この対応は「非同期実行方式(DBポーリング)」利用時のみ必須です。
+
+*[変更方法]*
+
+プロジェクトの``src/main/resources/META-INF/spring/async-batch-daemon.xml``にdatabaseIdProvider定義を追加します。
+
+【変更前】
+[source, xml]
+.async-batch-daemon.xml
+----
+  <bean id="adminSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"
+    p:dataSource-ref="adminDataSource" /> <!-- ### Need to edit ### -->
+----
+
+【変更後】
+[source, xml]
+.async-batch-daemon.xml
+----
+  <bean id="adminSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"
+    p:dataSource-ref="adminDataSource"
+    p:databaseIdProvider-ref="databaseIdProvider"> <!-- ### Need to edit ### -->
+
+  <!-- ### Need to append ### -->
+  <bean id="databaseIdProvider" class="org.apache.ibatis.mapping.VendorDatabaseIdProvider">
+    <property name="properties">
+      <props>
+        <prop key="Oracle">oracle</prop>
+      </props>
+    </property>
+  </bean>
+----
+
+=== [Step 3] BatchJobRequestMapperの名称変更に伴う更新
+
+``org.terasoluna.batch.async.db.repository.BatchJobRequestMapper``インタフェースが``BatchJobRequestRepository``に変更されたことによるBean定義の更新を行います。
+
+*[手順の必要なケース]*
+
+この対応は「非同期実行方式(DBポーリング)」利用時のみ必須です。
+
+*[変更方法]*
+
+プロジェクトの``src/main/resources/META-INF/spring/async-batch-daemon.xml``で``BatchJobRequestMapper``の名称変更に伴う変更を行います。
+
+【変更前】
+[source, xml]
+.async-batch-daemon.xml
+----
+  <!-- ### Need to edit ### -->
+  <bean id="jobRequestPollTask" class="org.terasoluna.batch.async.db.JobRequestPollTask"
+    c:transactionManager-ref="adminTransactionManager"
+    c:jobOperator-ref="jobOperator"
+    c:batchJobRequestMapper-ref="batchJobRequestMapper"
+    c:daemonTaskExecutor-ref="daemonTaskExecutor"
+    c:automaticJobRegistrar-ref="automaticJobRegistrar" />
+
+  <!-- ### Need to edit ### -->
+  <bean id="batchJobRequestMapper" class="org.mybatis.spring.mapper.MapperFactoryBean"
+    p:mapperInterface="org.terasoluna.batch.async.db.repository.BatchJobRequestMapper"
+    p:sqlSessionFactory-ref="adminSqlSessionFactory" />
+----
+
+【変更後】
+[source, xml]
+.async-batch-daemon.xml
+----
+  <!-- ### Need to edit ### -->
+  <bean id="jobRequestPollTask" class="org.terasoluna.batch.async.db.JobRequestPollTask"
+    c:transactionManager-ref="adminTransactionManager"
+    c:jobOperator-ref="jobOperator"
+    c:batchJobRequestRepository-ref="batchJobRequestRepository"
+    c:daemonTaskExecutor-ref="daemonTaskExecutor"
+    c:automaticJobRegistrar-ref="automaticJobRegistrar" />
+
+  <!-- ### Need to edit ### -->
+  <bean id="batchJobRequestRepository" class="org.mybatis.spring.mapper.MapperFactoryBean"
+    p:mapperInterface="org.terasoluna.batch.async.db.repository.BatchJobRequestRepository"
+    p:sqlSessionFactory-ref="adminSqlSessionFactory" />
+----
+
+=== [Step 4] Bean定義のパス指定の変更
+
+application-messages.propertiesのパス指定形式をファイルパスからクラスパス形式に変更します。
+
+*[手順の必要なケース]*
+
+クラスパスへの統一的な形式に従うものであるため対応を推奨します。
+
+*[変更方法]*
+
+プロジェクトの``src/main/resources/META-INF/spring/launch-context.xml``にあるResourceBundleMessageSource定義のbasenamesのパス形式をクラスパス形式に更新します。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<bean id="messageSource" class="org.springframework.context.support.ResourceBundleMessageSource"
+  p:basenames="i18n/application-messages" /> <!-- ### Need to edit ### -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<bean id="messageSource" class="org.springframework.context.support.ResourceBundleMessageSource"
+  p:basenames="classpath:META-INF/i18n/application-messages" /> <!-- ### Need to edit ### -->
+----
