@@ -1,0 +1,558 @@
+= 5.4.0から5.4.1への移行ガイド
+
+== 5.4.1の主な変更点
+
+5.4.1での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``2.4.1``から``2.6.1``へバージョンアップ
+* Spring Frameworkのバージョンを``5.3.2``から``5.3.13``へバージョンアップ
+* Spring Batchのバージョンを``4.3.1``から``4.3.4``へバージョンアップ
+* MyBatisを``3.5.6``から``3.5.7``へバージョンアップ
+
+=== Spring Boot Dependenciesのバージョンを``2.4.1``から``2.6.1``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``2.4.1``から``2.6.1``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.3.13``へバージョンアップされます。 +
+加えて、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|5.3.2
+|*5.3.13*
+
+|spring-beans
+|5.3.2
+|*5.3.13*
+
+|spring-context
+|5.3.2
+|*5.3.13*
+
+|spring-expression
+|5.3.2
+|*5.3.13*
+
+|spring-core
+|5.3.2
+|*5.3.13*
+
+|spring-tx
+|5.3.2
+|*5.3.13*
+
+|spring-jdbc
+|5.3.2
+|*5.3.13*
+
+|spring-oxm
+|5.3.2
+|*5.3.13*
+
+|spring-batch-core
+|4.3.1
+|*4.3.4*
+
+|spring-batch-infrastructure
+|4.3.1
+|*4.3.4*
+
+|spring-retry
+|1.3.0
+|*1.3.1*
+
+|hibernate-validator
+|6.1.6.Final
+|*6.2.0.Final*
+
+|commons-dbcp2
+|2.8.0
+|*2.9.0*
+
+|postgresql
+|42.2.18
+|*42.3.1*
+
+|jackson-databind
+|2.11.3
+|*2.13.0*
+|===
+
+=== MyBatisを3.5.6から3.5.7へバージョンアップ
+MyBatisを``3.5.6``から``3.5.7``へバージョンアップしています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.5.6
+|*3.5.7*
+|===
+
+== 5.4.0から5.4.1への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|主要依存ライブラリを更新
+|*必須*
+
+|2.
+|jaxb-implを更新
+|*条件付き必須*
+
+|3.
+|Oracle JDBCドライバを更新
+|*条件付き必須*
+
+|4.
+|maven-jar-pluginを更新
+|*任意*
+
+|5.
+|ログインジェクションへの対策を適用
+|*推奨*
+
+|6.
+|ExecutorConfigurationSupportを継承するクラスのログレベルを変更
+|*推奨*
+|===
+
+=== [Step 1] 主要依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.4.0.RELEASE
+|*5.4.1.RELEASE*
+
+|Spring Boot Dependencies
+|2.4.1
+|*2.6.1*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+``<properties>``要素にある、``<terasoluna-batch.version>``の内容を``5.4.0.RELEASE``から``5.4.1.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.4.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.4.1.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``2.4.1``から``2.6.1``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.4.1</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.6.1</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+=== [Step 2] jaxb-implを更新
+
+``jaxb-impl``を更新してください。
+
+*[手順の必要なケース]*
+
+``jaxb-impl``を利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+``<dependencyManagement>``要素にある、``<groupId>``が``com.sun.xml.bind``、
+``<artifactId>``が``jaxb-impl``である依存関係の``<version>``の内容を``2.3.2``から``2.3.5``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencyMangement>
+    <!-- omitted -->
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <version>2.3.2</version>
+    </dependency>
+    <!-- omitted -->
+</dependencyMangement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencyMangement>
+    <!-- omitted -->
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <version>2.3.5</version>
+    </dependency>
+    <!-- omitted -->
+</dependencyMangement>
+----
+
+=== [Step 3] Oracle JDBCドライバを更新
+
+Oracle JDBCドライバを更新してください。
+
+*[手順の必要なケース]*
+
+JDBCドライバは各プロジェクトで適切に設定される想定ですが、
+Spring Boot Dependencies 2.6.1では``com.oracle.database.jdbc:ojdbc10``のバージョン定義が削除されているため、
+Spring Boot Dependenciesに依存する形で``ojdbc10``を利用している場合は、変更が必要になります。
+
+以降では、link:https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#541release-2022-03-31[TERASOLUNA Batch 5.4.1.RELEASEの動作検証環境]に合わせる形での変更方法を示します。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。利用するJDKのバージョンによってドライバが異なるため、注意してください。
+
+JDK8の場合、``<dependencyManagement>``要素に下記の依存関係を追加してください。
+
+[source, xml]
+.pom.xml
+----
+<dependencyMangement>
+    <!-- omitted -->
+    <dependency>
+        <groupId>com.oracle.database.jdbc</groupId>
+        <artifactId>ojdbc8</artifactId>
+        <version>21.3.0.0</version>
+    </dependency>
+    <!-- omitted -->
+</dependencyMangement>
+----
+
+JDK11の場合、``<dependencyManagement>``要素に下記の依存関係を追加してください。
+
+[source, xml]
+.pom.xml
+----
+<dependencyMangement>
+    <!-- omitted -->
+    <dependency>
+        <groupId>com.oracle.database.jdbc</groupId>
+        <artifactId>ojdbc10</artifactId>
+        <version>19.12.0.0</version>
+    </dependency>
+    <!-- omitted -->
+</dependencyMangement>
+----
+
+=== [Step 4] maven-jar-pluginを更新
+
+``maven-jar-plugin``を更新してください。 +
+なお、本手順ではApache Mavenのバージョンを3.8.3で使用することを前提としています。
+
+[TIP]
+====
+Apache Maven 3.8.1 以降では、 https://maven.apache.org/docs/3.8.1/release-notes.html[Release Notes – Maven 3.8.1] で説明されている通り、外部の安全ではないHTTPのURLはブロックされます。
+====
+
+*[手順の必要なケース]*
+
+この対応はプラグインの更新を行いたい場合に行ってください。
+
+*[変更方法]*
+
+プロジェクトのpom.xmlを更新します。
+
+``<properties>``要素にある、``<maven-jar-plugin.version>``の内容を``3.1.1``から``3.2.0``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- plugin version -->
+    <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- plugin version -->
+    <maven-jar-plugin.version>3.2.0</maven-jar-plugin.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+5.4.0.RELEASE以前のブランクプロジェクトでは、``maven-jar-plugin``の``<exclude>``の内容に空の値を持つプロパティを含めていましたが、
+``maven-jar-plugin:3.2.0``では``<exclude>``に空の値を含めることができないため、バージョンアップに伴い以下の変更が必要になります。
+
+``<plugins>``要素にある``maven-jar-plugin``のプラグイン定義を各プロファイル内に移動し、各プロファイル内でJarから除外するファイルを設定してください。 +
+なお、下記の例はブランクプロジェクトと同様の設定を前提としているので、各プロジェクトの構成に合わせて設定を変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<build>
+    <!-- omitted -->
+    <plugins>
+        <!-- omitted -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-jar-plugin</artifactId>
+            <configuration>
+                <excludes>
+                    <exclude>${exclude-property}</exclude>
+                    <exclude>${exclude-log}</exclude>
+                </excludes>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+
+<profiles>
+    <!-- Including application properties and log settings into package. (default) -->
+    <profile>
+        <id>IncludeSettings</id>
+        <activation>
+            <activeByDefault>true</activeByDefault>
+        </activation>
+        <properties>
+            <exclude-property/>
+            <exclude-log/>
+        </properties>
+    </profile>
+
+    <!-- Excluding application properties and log settings into package. -->
+    <profile>
+        <id>ExcludeSettings</id>
+        <activation>
+        </activation>
+        <properties>
+            <exclude-property>batch-application.properties</exclude-property>
+            <exclude-log>logback.xml</exclude-log>
+        </properties>
+    </profile>
+    <!-- omitted -->
+</profiles>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<build>
+    <!-- omitted -->
+    <plugins>
+        <!-- omitted -->
+    </plugins>
+</build>
+
+<profiles>
+    <!-- Including application properties and log settings into package. (default) -->
+    <profile>
+        <id>IncludeSettings</id>
+        <activation>
+            <activeByDefault>true</activeByDefault>
+        </activation>
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </build>
+    </profile>
+
+    <!-- Excluding application properties and log settings into package. -->
+    <profile>
+        <id>ExcludeSettings</id>
+        <activation>
+        </activation>
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>batch-application.properties</exclude>
+                            <exclude>logback.xml</exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </build>
+    </profile>
+    <!-- omitted -->
+</profiles>
+----
+
+=== [Step 5] ログインジェクションへの対策を適用
+
+ログフォーマットを変更することで、ログインジェクションへの対策を行ってください。 +
+本手順を行うことで、ユーザの悪意のある入力等によって偽装されたログエントリが挿入された際、インデントを付加することによって
+偽装されたログを判別できるようになります（ログエントリの挿入自体を防ぐことができるわけではありません）。
+
+*[手順の必要なケース]*
+
+偽装されたログを判別しやすくなるため、本手順の実施を推奨します。
+
+*[変更方法]*
+
+プロジェクトのsrc/main/resources/logback.xmlを更新します。
+
+logback.xmlの``<pattern>``に設定されているログフォーマットを以下のように変更します。
+
+* ``%msg``を``%replace(%msg){'(\r\n|\r|\n)','$1  '}``に変更
+* 末尾に``%replace(%replace(%xEx){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex``を付与 +
+  ※スタックトレースの書式が既に設定されている場合は、``%xEx``の部分を設定済みの書式に読み替え、設定済みの書式と上記のフォーマットを入れ替える
+
+下記の変更は、ブランクプロジェクトと同様、スタックトレースの書式設定がないコンソールログに半角スペース2文字のインデントを挿入する例です。 +
+これを参考に、プロジェクトのログ出力設定に応じて適切なログフォーマットの変更を行ってください。
+
+【変更前】
+[source, xml]
+.logback.xml
+----
+<appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+        <pattern>[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %msg%n</pattern>
+    </encoder>
+</appender>
+----
+
+【変更後】
+[source, xml]
+.logback.xml
+----
+<appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+        <pattern>[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %replace(%msg){'(\r\n|\r|\n)','$1  '}%n%replace(%replace(%xEx){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex</pattern>
+    </encoder>
+</appender>
+----
+
+=== [Step 6] ExecutorConfigurationSupportを継承するクラスのログレベルを変更
+
+https://github.com/spring-projects/spring-framework/issues/26810[spring-framwork#26810]で、
+``ExecutorConfigurationSupport``によって出力される``ExecutorService``の起動・終了を示すログのレベルが``INFO``から``DEBUG``に変更されました。 +
+この変更への対応として、下記のケースに該当する場合、``ExecutorConfigurationSupport``を継承するクラスのログレベルの変更を推奨します。
+
+*[手順の必要なケース]*
+
+``ExecutorConfigurationSupport``を継承するクラス利用していて、アプリケーション全体もしくは
+そのクラスが属するパッケージなどのログレベルが``INFO``に設定されている場合に影響を受けます。 +
+https://terasoluna-batch.github.io/guideline/5.4.1.RELEASE/ja/single_index.html[TERASOLUNA Batch 5.x 開発ガイドライン]に記載されている利用方法の範囲では、
+https://terasoluna-batch.github.io/guideline/5.4.1.RELEASE/ja/single_index.html#Ch04_AsyncJobWithDB[非同期実行(DBポーリング)]を利用している場合がこれに該当します。
+下記の変更はこの条件を前提としています。
+
+*[変更方法]*
+
+プロジェクトのsrc/main/resources/logback.xmlを更新します。
+
+logback.xmlに``ThreadPoolTaskScheduler``のログレベルを``DEBUG``にする設定を追加します。
+
+[source, xml]
+.logback.xml
+----
+<logger name="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler" level="DEBUG" />
+----
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
