@@ -1,0 +1,1196 @@
+= 5.4.1から5.5.0への移行ガイド
+
+== 5.5.0の主な変更点
+
+5.5.0での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``2.6.1``から``3.0.1``へバージョンアップ
+* Spring Frameworkのバージョンを``5.3.13``から``6.0.3``へバージョンアップ
+* Spring Batchのバージョンを``4.3.4``から``5.0.0``へバージョンアップ
+* MyBatisを``3.5.7``から``3.5.11``へバージョンアップ
+* JDK17に対応
+* Jakarta EE 9に対応
+* JSR-352実装の削除
+
+
+=== Spring Boot Dependenciesのバージョンを``2.6.1``から``3.0.1``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``2.6.1``から``3.0.1``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``6.0.3``、Spring Batchのバージョンは``5.0.0``へバージョンアップされます。 +
+加えて、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|5.3.13
+|*6.0.3*
+
+|spring-beans
+|5.3.13
+|*6.0.3*
+
+|spring-context
+|5.3.13
+|*6.0.3*
+
+|spring-expression
+|5.3.13
+|*6.0.3*
+
+|spring-core
+|5.3.13
+|*6.0.3*
+
+|spring-tx
+|5.3.13
+|*6.0.3*
+
+|spring-jdbc
+|5.3.13
+|*6.0.3*
+
+|spring-oxm
+|5.3.13
+|*6.0.3*
+
+|spring-batch-core
+|4.3.4
+|*5.0.0*
+
+|spring-batch-infrastructure
+|4.3.4
+|*5.0.0*
+
+|spring-retry
+|1.3.1
+|*2.0.0*
+
+|hibernate-validator
+|6.2.0.Final
+|*8.0.0.Final*
+
+|postgresql
+|42.3.1
+|*42.5.1*
+
+|jackson-databind
+|2.13.0
+|*2.14.1*
+
+|logback-classic
+|1.2.7
+|*1.4.5*
+
+|slf4j-api
+|1.7.32
+|*1.7.36*
+
+|jakarta.validation-api
+|2.0.2
+|*3.0.2*
+
+|jakarta.el
+|3.0.4
+|*4.0.2*
+
+|h2
+|1.4.200
+|*2.1.214*
+
+|jakarta.xml.bind-api
+|2.3.3
+|*4.0.0*
+
+|jaxb-core
+|2.3.0.1
+|*4.0.1*
+
+|jaxb-impl
+|2.3.5
+|*4.0.1*
+|===
+
+=== MyBatisを3.5.7から3.5.11へバージョンアップ
+MyBatisを``3.5.7``から``3.5.11``へバージョンアップしています。 +
+これに伴い、Mybatis関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.5.7
+|*3.5.11*
+
+|mybatis-spring
+|2.0.6
+|*3.0.1*
+|===
+
+=== JDK17に対応
+Spring Framework ``6.0.3``および Spring Boot Dependencies ``3.0.1``から、対応JDKは17がベースラインとなり、**JDK 11以前はサポート外となりました**。
+
+共通ライブラリは、JDK 17でビルドしたものをMaven Centralで配布しています。
+
+=== Jakarta EE 9に対応
+対応アプリケーションサーバはJakarta EE 9と互換性のあるもの（Tomcat 10 / Jetty 11等）がベースラインとなりました。
+
+=== JSR-352実装の削除
+Spring Batch ``5.0.0``から、JSR-352実装が削除されました。この中には、パラメータ変換クラスの実装クラス``org.springframework.batch.core.jsr.JsrJobParametersConverter``が含まれています。
+
+TERASOLUNA Batch ``5.5.0``では、JSR-352実装削除に対応し、``JsrJobParametersConverter``の代替となる``org.terasoluna.batch.converter.JobParametersConverterImpl``を追加しました。
+
+== 5.4.1から5.5.0への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|主要依存ライブラリを更新
+|*必須*
+
+|2.
+|JDKのコンパイラバージョンを17に変更
+|*必須*
+
+|3.
+|Jakarta APIのパッケージ名を変更
+|*必須*
+
+|4.
+|jobExplorerのBean定義のプロパティにtransactionManagerを追加
+|*必須*
+
+|5.
+|JobRepositoryのメタデータテーブル定義変更に伴う修正
+|*必須*
+
+|6.
+|パラメータ変換クラスのBean定義修正
+|*条件付き必須*
+
+|7.
+|メタデータテーブル用DDLの参照先変更
+|*条件付き必須*
+
+|8.
+|StaxEventItemReaderのencodingプロパティを更新
+|*条件付き必須*
+
+|9.
+|FlatFileItemReaderのencodingプロパティを更新
+|*条件付き必須*
+
+|10.
+|JobExecutionのプロパティjobConfigurationName削除に伴う修正
+|*条件付き必須*
+
+|11.
+|JobExcecution/StepExecutionのプロパティの型変更に伴う修正
+|*条件付き必須*
+
+|12.
+|StepExecutionのプロパティの型変更に伴う修正
+|*条件付き必須*
+
+|13.
+|ItemWriterインタフェースの仕様変更に伴う実装クラスの修正
+|*条件付き必須*
+
+|14.
+|ItemStreamWriterインタフェースの仕様変更に伴う実装クラスの修正
+|*条件付き必須*
+
+|15.
+|ItemWriteListenerインタフェースの仕様変更に伴う実装クラスの修正
+|*条件付き必須*
+
+|16.
+|プロパティアクセスの仕様変更に伴う修正
+|*条件付き必須*
+
+|17.
+|ジョブパラメータ複数指定時の区切り文字変更
+|*条件付き必須*
+
+|18.
+|jakarta.elの依存関係を追加
+|*条件付き必須*
+
+|19.
+|jaxbの更新
+|*条件付き必須*
+
+|===
+
+=== [Step 1] 主要依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.4.1.RELEASE
+|*5.5.0.RELEASE*
+
+|Spring Boot Dependencies
+|2.6.1
+|*3.0.1*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+``<properties>``要素にある、``<terasoluna-batch.version>``の内容を``5.4.1.RELEASE``から``5.5.0.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.4.1.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.5.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``2.6.1``から``3.0.1``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.6.1</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>3.0.1</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+=== [Step 2] JDKのコンパイラバージョンを17に変更
+
+プロジェクトのpom.xmlで利用するJDKのバージョンを``17``に変更してください。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+<!-- omitted -->
+    <!-- dependency version -->
+    <java-version>1.8</java-version> <!-- ### Need to edit ### -->
+<!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+<!-- omitted -->
+    <!-- dependency version -->
+    <java-version>17</java-version> <!-- ### Need to edit ### -->
+<!-- omitted -->
+</properties>
+----
+
+=== [Step 3] Jakarta APIのパッケージ名を変更
+
+Javax API（Jakarta EE 9からはJakarta API）のパッケージ名が``javax``から``jakarta``に変更されました。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+アプリケーション内でJavax APIをインポートしている箇所のパッケージ名を``javax.\*``から``jakarta.*``に変更してください。
+
+IDEやエディタの一括置換機能の利用を推奨します。
+
+【変更前】
+[source, java]
+.sample.java
+----
+// omitted
+import javax.xxx;
+// omitted
+----
+
+【変更後】
+[source, java]
+.sample.java
+----
+// omitted
+import jakarta.xxx;
+// omitted
+----
+
+=== [Step 4] jobExplorerのBean定義のプロパティにtransactionManagerを追加
+
+``JobExplorer``でトランザクションのサポートが導入されたことにより、``JobExplorer``のBean定義のプロパティで``transactionManager``の指定が必要になりました。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``launch-context.xml``にある``jobExplorer``のBean定義を修正してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<bean id="jobExplorer" class="org.springframework.batch.core.explore.support.JobExplorerFactoryBean"
+      p:dataSource-ref="adminDataSource"/>
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<bean id="jobExplorer" class="org.springframework.batch.core.explore.support.JobExplorerFactoryBean"
+      p:dataSource-ref="adminDataSource"
+      p:transactionManager-ref="adminTransactionManager"/>
+<!-- omitted -->
+----
+=== [Step 5] JobRepositoryのメタデータテーブル定義変更に伴う修正
+
+1. JobRepositoryのメタデータテーブル``BATCH_STEP_EXECUTION_CONTEXT``のカラム``SHORT_CONTEXT``に格納される文字列が、base64エンコーディングされるようになりました。
+2. JobRepositoryのメタデータテーブル``BATCH_JOB_EXECUTION_PARAMS``のカラム名が下記のように変更されました。
+
+[cols="50,50", options="header"]
+|===
+|変更前
+|変更後
+
+|``TYPE_CD``
+|``PARAMETER_TYPE``
+
+|``KEY_NAME``
+|``PARAMETER_NAME``
+
+|``LONG_VAL``
+|``PARAMETER_VALUE``
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[前提条件]*
+
+既存のメタデータテーブルに対する破壊的変更となるため、メタデータテーブル``BATCH_JOB_EXECUTION_PARAMS``および``BATCH_STEP_EXECUTION_CONTEXT``にあるレコードは再利用できません。実行中のすべてのジョブが完了したことを確認してから、本対応を実施してください。
+
+*[変更方法]*
+
+* プロジェクトのルートディレクトリで、以下のコマンドを実行してください。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+* ``lib``ディレクトリの``spring-batch-core-5.0.0.jar``を圧縮解凍ツールで解凍してください。
+* 解凍したディレクトリの``org/springframework/batch/core``を開いてください。
+* メタデータテーブルを配置しているデータベース用のDDLを選択してください。
+** テーブル削除DDL：``schema-drop-[データベース名].sql``（PostgreSQLであれば、``schema-drop-postgres.sql``）
+** テーブル作成DDL：``schema-[データベース名].sql``（PostgreSQLであれば、``schema-postgres.sql``）
+* データベース接続ツール（PostgreSQLであれば、psqlコマンド、pgAdmin等）で、上記DDLを実行してください。
+** テーブル削除DDL→テーブル作成DDLの順に実行してください。
+
+=== [Step 6] パラメータ変換クラスのBean定義修正
+
+パラメータ変換クラス（``JsrParameterConverter``）の実装クラスのBean定義を更新してください。
+
+*[手順の必要なケース]*
+
+パラメータ変換クラスの実装クラスとして``JsrJobParametersConverter``を利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``launch-context.xml``を更新してください。
+
+``class``属性を、``org.springframework.batch.core.jsr.JsrJobParametersConverter``から、``org.terasoluna.batch.converter.JobParametersConverterImpl``に変更してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<bean id="jobParametersConverter"
+      class="org.springframework.batch.core.jsr.JsrJobParametersConverter" <!-- ### Need to edit ### -->
+      c:dataSource-ref="adminDataSource" />
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<bean id="jobParametersConverter"
+      class="org.terasoluna.batch.converter.JobParametersConverterImpl" <!-- ### Need to edit ### -->
+      c:dataSource-ref="adminDataSource" />
+<!-- omitted -->
+----
+
+=== [Step 7] メタデータテーブル用DDLの参照先変更
+
+Spring Batchが提供するOracle Schemaは、データベースの文字データ型はバイト数定義がデフォルト設定だったことで、格納する文字列が制限に収まる文字数でもエラーになる可能性がありました。このためTERASOLUNA Batchでは、明示的に文字データ型を文字数定義に設定するOracle用のDDLを提供し、開発ガイドラインでもTERASOLUNA Batch側のDDLを参照するよう説明していました。
+
+Spring BatchのDDLも文字数定義に変更され、TERASOLUNA Batch側のDDLが不要となったため、DDL参照先の設定をSpring BatchのDDLを参照するよう変更してください。
+
+
+*[手順の必要なケース]*
+
+RDBMSにOracleを利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``batch-application.properties``を更新してください。
+
+【変更前】
+[source, properties]
+.batch-application.properties
+----
+# omitted
+spring-batch.schema.script=classpath:schema-oracle10g.sql # Need to edit
+# omitted
+----
+
+【変更後】
+[source, properties]
+.batch-application.properties
+----
+# omitted
+spring-batch.schema.script=classpath:/org/springframework/batch/core/schema-oracle.sql
+# omitted
+----
+
+=== [Step 8] StaxEventItemReaderのencodingプロパティを更新
+
+``StaxEventItemReader``のエンコーディングについて、デフォルト値を含めた仕様が以下の表のように変更されました。 +
+バージョンの変更による挙動の変化を防ぐため、``encoding``プロパティを設定する必要があります。
+
+[cols="20,20,60", options="header"]
+|===
+|
+|``encoding``プロパティ
+|デフォルト値
+
+|変更前
+|あり
+|JavaVMのデフォルトエンコーディング
+
+|変更後
+|あり
+|``UTF-8``
+|===
+
+*[手順の必要なケース]*
+
+以下の2つの条件を満たしている場合、この対応は必須です。
+
+* ``org.springframework.batch.item.xml.StaxEventItemReader``を利用している
+* JavaVMのデフォルトエンコーディングが``UTF-8``以外である
+
+*[変更方法]*
+
+ジョブ定義ファイルを更新してください。
+
+* ``class="org.springframework.batch.item.xml.StaxEventItemReader"``のBean定義について、
+  ``p:encoding="エンコーディング"``の形式でプロパティを追加してください（以下は``Windows-31j``に設定する例）。 
+
+【変更前】
+[source, xml]
+.ジョブ定義ファイル
+----
+<!-- omitted -->
+<bean id="reader"
+      class="org.springframework.batch.item.xml.StaxEventItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}">
+    <!-- omitted -->
+</bean>
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.ジョブ定義ファイル
+----
+<!-- omitted -->
+<bean id="reader"
+      class="org.springframework.batch.item.xml.StaxEventItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}"
+      p:encoding="Windows-31j">
+    <!-- omitted -->
+</bean>
+<!-- omitted -->
+----
+
+=== [Step 9] FlatFileItemReaderのencodingプロパティを更新
+
+``FlatFileItemReader``のエンコーディングについて、デフォルト値を含めた仕様が以下の表のように変更されました。 +
+バージョンの変更による挙動の変化を防ぐため、``encoding``プロパティを設定する必要があります。
+
+[cols="20,20,60", options="header"]
+|===
+|
+|``encoding``プロパティ
+|デフォルト値
+
+|変更前
+|あり
+|JavaVMのデフォルトエンコーディング
+
+|変更後
+|あり
+|``UTF-8``
+|===
+
+*[手順の必要なケース]*
+
+以下の2つの条件を満たしている場合、この対応は必須です。
+
+* ``org.springframework.batch.item.xml.FlatFileItemReader``を利用している
+* JavaVMのデフォルトエンコーディングが``UTF-8``以外である
+
+*[変更方法]*
+
+ジョブ定義ファイルを更新してください。
+
+* ``class="org.springframework.batch.item.xml.FlatFileItemReader"``のBean定義について、
+  ``p:encoding="エンコーディング"``の形式でプロパティを追加してください（以下は``Windows-31j``に設定する例）。 
+
+【変更前】
+[source, xml]
+.ジョブ定義ファイル
+----
+<!-- omitted -->
+<bean id="reader"
+      class="org.springframework.batch.item.xml.FlatFileItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}">
+    <!-- omitted -->
+</bean>
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.ジョブ定義ファイル
+----
+<!-- omitted -->
+<bean id="reader"
+      class="org.springframework.batch.item.xml.FlatFileItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}"
+      p:encoding="Windows-31j">
+    <!-- omitted -->
+</bean>
+<!-- omitted -->
+----
+
+=== [Step 10] JobExecutionのプロパティjobConfigurationName削除に伴う修正
+
+``JobExecution``のプロパティ``jobConfigurationName``が削除されました。
+
+
+*[手順の必要なケース]*
+
+``JobExecution``のプロパティ``jobConfigurationName``を参照している場合、この対応は必須です。
+
+*[変更方法]*
+
+- ``JobExecution``のプロパティ``jobConfigurationName``を参照しているコードを削除してください。
+
+【変更前】
+[source, java]
+.JobController.java
+----
+// omitted.
+@RequestMapping("job")
+@RestController
+public class JobController {
+// omitted.
+   private void mappingExecutionInfo(JobExecution src, JobExecutionResource dest) {
+        // omitted.
+        dest.setExitStatus(src.getExitStatus().toString());
+        dest.setExecutionContext(src.getExecutionContext().toString());
+        dest.setJobConfigurationName(src.getJobConfigurationName()); // ### Need to delete ###
+        // omitted.
+// omitted.
+----
+
+【変更後】
+[source, java]
+.JobController.java
+----
+// omitted.
+@RequestMapping("job")
+@RestController
+public class JobController {
+// omitted.
+   private void mappingExecutionInfo(JobExecution src, JobExecutionResource dest) {
+        // omitted.
+        dest.setExitStatus(src.getExitStatus().toString());
+        dest.setExecutionContext(src.getExecutionContext().toString());
+        // omitted.
+// omitted.
+----
+
+- ``JobExecution``のプロパティ``jobConfigurationName``を保持するJavaBeansがあれば、修正してください。
+
+下記は、``JobExecution``のプロパティ``jobConfigurationName``を格納するJavaBeans ``JobExecutionResouce``の例の説明となります。
+
+プロパティ``jobConfigurationName``および、その``getter/setter``を削除してください。
+
+【変更前】
+[source, java]
+.JobExecutionResource.java
+----
+// omitted.
+private String jobConfigurationName = null; // ### Need to delete ###
+// omitted.
+public String getJobConfigurationName() { // ### Need to delete ###
+    return jobConfigurationName;
+}
+// omitted.
+public void setJobConfigurationName(String jobConfigurationName) { // ### Need to delete ###
+    this.jobConfigurationName = jobConfigurationName;
+}
+// omitted.
+----
+
+【変更後】
+[source, java]
+.JobExecutionResource.java
+----
+// omitted.
+// jobConfigurationName、およびそのgetter/setterを削除
+// omitted.
+----
+
+=== [Step 11] JobExcecution/StepExecutionのプロパティの型変更に伴う修正
+
+``JobExecution``と``StepExecution``のプロパティ``startTime``、``createTime``、``endTime``、``lastUpdated``の型が、``java.util.Date``から``java.time.LocalDateTime``に変更されました。
+
+*[手順の必要なケース]*
+
+``JobExecution``あるいは``StepExecution``で、下記プロパティを参照している場合、この対応は必須です。
+
+* startTime
+* createTime
+* endTime
+* lastUpdatd
+
+
+*[変更方法]*
+
+上記プロパティを参照している箇所を修正してください。下記は、``JobExecution``のプロパティ``startTime``を参照している例となります。
+
+[source, java]
+.JobController.java
+----
+// omitted.
+@RequestMapping("job")
+@RestController
+public class JobController {
+// omitted.
+    private void mappingExecutionInfo(JobExecution src, JobExecutionResource dest) {
+        // omitted.
+        dest.setStartTime(src.getStartTime()); // (1)
+// omitted.
+----
+
+本例では、``(1)``で``JobExecution``のプロパティ``startTime``をメソッド``getStartTime``で取得し、そのままJavaBeans ``JobExecutionResouce``のメソッド``setStartTime``に設定しています。そのため、プロパティ格納先の``JobExecutionResouce``の修正（型変更）が必要です。
+
+以下で、``JobExecutionResouce``の修正方法を示します（プロパティ``startTime``を例とします）。
+
+【変更前】
+[source, java]
+.JobExecutionResource.java
+----
+// omitted.
+private Date startTime = null; // ### Need to edit ###
+// omitted.
+public Date getStartTime() { // ### Need to edit ###
+    return startTime;
+}
+// omitted.
+public void setStartTime(Date startTime) { // ### Need to edit ###
+    this.startTime = startTime;
+}
+// omitted.
+----
+
+【変更後】
+[source, java]
+.JobExecutionResource.java
+----
+// omitted.
+private LocalDateTime startTime = null;
+// omitted.
+public LocalDateTime getStartTime() {
+    return startTime;
+}
+// omitted.
+public void setStartTime(LocalDateTime startTime) {
+    this.startTime = startTime;
+}
+// omitted.
+----
+
+=== [Step 12] StepExecutionのプロパティの型変更に伴う修正
+
+``StepExecution``の持つプロパティの型が``int``から``long``に変更されました。
+
+*[手順の必要なケース]*
+
+``StepExecution``の下記プロパティを参照している場合、この対応は必須です。
+
+* readCount
+* writeCount
+* commitCount
+* rollbackCount
+* readSkipCount
+* processSkipCount
+* writeSkipCount
+
+
+*[変更方法]*
+
+上記プロパティを参照している箇所を修正してください。下記は、プロパティ``readCount``を参照している例となります。
+
+[source, java]
+.JobController.java
+----
+// omitted.
+@RequestMapping("job")
+@RestController
+public class JobController {
+// omitted.
+    private void mappingExecutionInfo(JobExecution src, JobExecutionResource dest) {
+        dest.setJobName(src.getJobInstance().getJobName());
+        dest.setJobParameters(src.getJobParameters().toString());
+        for (StepExecution se : src.getStepExecutions()) {
+            StepExecutionResource ser = new StepExecutionResource();
+            // omitted.
+            ser.setReadCount(se.getReadCount()); // (1)
+// omitted.
+----
+
+本例では、``(1)``で``StepExecution``のプロパティ``readCount``をメソッド``getReadCount``で取得し、そのままJavaBeans ``StepExecutionResouce``のメソッド``setReadCount``に設定しています。そのため、プロパティ格納先の``StepExecutionResouce``の修正（型変更）が必要です。
+
+以下で、``StepExecutionResouce``の修正方法を示します（プロパティ``readCount``を例とします）。
+
+``readCount``の型および、``getter/setter``の戻り値、引数の型を修正してください。他のプロパティも同様の方法で修正してください。
+
+【変更前】
+[source, java]
+.StepExecutionResource.java
+----
+// omitted.
+private int readCount = 0; // ### Need to edit ###
+// omitted.
+public int getReadCount() { // ### Need to edit ###
+    return readCount;
+}
+// omitted.
+public void setReadCount(int readCount) { // ### Need to edit ###
+    this.readCount = readCount;
+}
+// omitted.
+----
+
+【変更後】
+[source, java]
+.StepExecutionResource.java
+----
+// omitted.
+private long readCount = 0L;
+// omitted.
+public long getReadCount() {
+    return readCount;
+}
+// omitted.
+public void setReadCount(long readCount) {
+    this.readCount = readCount;
+}
+// omitted.
+----
+
+=== [Step 13] ItemWriterインタフェースの仕様変更に伴う実装クラスの修正
+
+``org.springframework.batch.item.ItemWriter``インタフェースの``write``メソッドの引数の型が、``List``から``Chunk``に変更されました。
+
+*[手順の必要なケース]*
+
+``org.springframework.batch.item.ItemWriter``インタフェースを実装している場合、対応が必要となります。
+
+*[変更方法]*
+
+``org.springframework.batch.item.ItemWriter``インタフェースの実装クラスで、``write``メソッドの引数の型を``List``から``Chunk``に変更してください。
+
+下記は、``ItemWriter``インタフェースの実装クラス ``LoggingItemWriter``で、``write``メソッドの引数の型を変更する例の説明となります。
+
+【変更前】
+[source, java]
+.LoggingItemWriter.java
+----
+// omitted.
+public class LoggingItemWriter implementes ItemWriter<Objet> {
+// omitted.
+public void write(List<?> items) throws Exception { // ### Need to edit ###
+// omitted.
+----
+
+【変更後】
+[source, java]
+.LoggingItemWriter.java
+----
+// omitted.
+public class LoggingItemWriter implementes ItemWriter<Objet> {
+// omitted.
+public void write(Chunk<?> items) throws Exception {
+// omitted.
+----
+=== [Step 14] ItemStreamWriterインタフェースの仕様変更に伴う実装クラスの修正
+
+``org.springframework.batch.item.ItemStreamWriter``インタフェースの``write``メソッドの引数の型が、``List``から``Chunk``に変更されました。
+
+*[手順の必要なケース]*
+
+``org.springframework.batch.item.ItemStreamWriter``インタフェースを実装している場合、対応が必要となります。
+
+*[変更方法]*
+
+``org.springframework.batch.item.ItemStreamWriter``インタフェースの実装クラスで、``write``メソッドの引数の型を``List``から``Chunk``に変更してください。
+
+
+下記は、``ItemStreamWriter``インタフェースの実装クラス ``LoggingWriter``で、``write``メソッドの引数の型を変更する例の説明となります。
+
+【変更前】
+[source, java]
+.LoggingWriter.java
+----
+// omitted.
+public class LoggingWriter implementes ItemStreamWriter<Objet> {
+// omitted.
+public void write(List items) throws Exception { // ### Need to edit ###
+// omitted.
+----
+
+【変更後】
+[source, java]
+.LoggingWriter.java
+----
+// omitted.
+public class LoggingWriter implementes ItemStreamWriter<Objet> {
+// omitted.
+public void write(Chunk items) throws Exception {
+// omitted.
+----
+=== [Step 15] ItemWriteListenerインタフェースの仕様変更に伴う実装クラスの修正
+
+``org.springframework.batch.core.ItemWriteListener``インタフェースの下記メソッドの引数の型が、``List``から``Chunk``に変更されました。
+
+- ``beforeWrite``
+- ``afterWrite``
+- ``onWriteError``
+
+*[手順の必要なケース]*
+
+``org.springframework.batch.core.ItemWriteListener``インタフェースを実装している場合、対応が必要となります。
+
+*[変更方法]*
+
+``org.springframework.batch.core.ItemWriteListener``インタフェースの実装クラスで、``beforeWrite``、``afterWrite``、``onWriteError``メソッドの引数の型を、``List``から``Chunk``に修正してください。
+
+下記は、リスナーサポートクラス ``org.springframework.batch.core.listener.ItemListenerSupport``をextendsしている実装クラス``ChunkComponentLister``で、``beforeWrite``、``afterWrite``、``onWriteError``メソッドの引数の型を変更する例の説明となります。
+
+【変更前】
+[source, java]
+.ChunkComponentLister.java
+----
+// omitted.
+public class ChunkComponentListener extends ItemListenerSupport {
+// omitted.
+public void beforeWrite(List item) { // ### Need to edit ###
+// omitted.
+public void afterWrithe(List item) { // ### Need to edit ###
+// omitted.
+public void onWriteError(Exception ex, List item) { // ### Need to edit ###
+// omitted.
+----
+
+【変更後】
+[source, java]
+.ChunkComponentLister.java
+----
+// omitted.
+public class ChunkComponentListener extends ItemListenerSupport {
+// omitted.
+public void beforeWrite(Chunk item) {
+// omitted.
+public void afterWrithe(Chunk item) {
+// omitted.
+public void onWriteError(Exception ex, Chunk item) {
+// omitted.
+----
+=== [Step 16] プロパティアクセスの仕様変更に伴う修正
+
+``<context:property-placeholder>``の``system-properties-mode``属性のデフォルトは``"ENVIRONMENT"``です。
+
+``<context:property-placeholder>``の``system-properties-mode``属性に``"ENVIRONMENT"``以外を指定すると、非推奨の``PropertyPlaceholderConfigurer``が選択され、``@Value``でプロパティ値の取得に失敗するようになりました。
+
+くわしくは、link:https://terasoluna-batch.github.io/guideline/5.5.0.RELEASE/ja/single_index.html#Ch04_AsyncJobWithDB_HowToUse_Config_Polling[TERASOLUNA Batch 5.x 開発ガイドライン「4.3.3.1.1. ポーリング処理の設定」^]の「プロパティアクセスの仕様変更への対応」の記述を参考にしてください。
+
+*[手順の必要なケース]*
+
+``<context:property-placeholder>``の``system-properties-mode``属性に``"ENVIRONMENT"``以外を指定している場合、この対応は必須です。
+
+*[変更方法]*
+
+``launch-context.xml``の``<context:property-placeholder>``から、``system-properties-mode``属性を削除してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<context:property-placeholder location="classpath:batch-application.properties"
+        system-properties-mode="OVERRIDE" <!-- ### Need to delete ### -->
+        ignore-unresolvable="true"
+        order="1"/>
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted -->
+<context:property-placeholder location="classpath:batch-application.properties"
+        ignore-resource-not-found="false"
+        ignore-unresolvable="true"
+        order="1"/>
+<!-- omitted -->
+----
+
+
+
+=== [Step 17] ジョブパラメータ複数指定時の区切り文字変更
+
+``SimpleJobOperator``の仕様変更に伴い、ジョブパラメータを複数指定する場合の区切り文字がカンマから空白に変更されました。
+
+
+*[手順の必要なケース]*
+
+非同期実行（Webコンテナ）で、ジョブパラメータを複数指定している場合、この対応は必須です。
+
+*[変更方法]*
+
+ジョブパラメータの区切り文字を、下記例を参考に変更してください。 +
+下記例では、REST Clientとしてcurlコマンドを使用しています。
+
+【変更前】
+[source, console]
+.非同期ジョブの起動(Bash)
+----
+$ curl -v \
+  -H "Accept: application/json" -H "Content-type: application/json" \
+  -d '{"jobParams": "param1=value1,param2=value2"}' \ # Need to edit
+  http://localhost:8080/asyncapp-web/api/v1/job/job01
+----
+
+【変更後】
+[source, console]
+.非同期ジョブの起動(Bash)
+----
+$ curl -v \
+  -H "Accept: application/json" -H "Content-type: application/json" \
+  -d '{"jobParams": "param1=value1 param2=value2"}' \
+  http://localhost:8080/asyncapp-web/api/v1/job/job01
+----
+
+=== [Step 18] jakarta.elの依存関係を追加
+
+``jakarta.el``がSpring Boot dependenciesの依存関係から削除されたため、pom.xmlに依存関係を追加します。
+
+*[手順の必要なケース]*
+
+EL式を使用している場合、対応が必要となります。
+
+*[変更方法]*
+
+``pom.xml``に依存関係を追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+</properties>
+<!-- omitted -->
+<dependencyManagement>
+    <dependencies>
+    <!-- omitted -->
+    </dependencies>
+</dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <jakarta.el.version>4.0.2</jakarta.el.version>
+</properties>
+<!-- omitted -->
+<dependencyManagement>
+    <dependencies>
+    <!-- omitted -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.el</artifactId>
+            <version>${jakarta.el.version}</version>
+        </dependency>
+    <!-- omitted -->
+    </dependencies>
+</dependencyManagement>
+----
+=== [Step 19] jaxbの更新
+
+Spring Boot Dependencies ``3.0.1``の``jakarta.xml.bind-api``のバージョンは``4.0.0``であるため、 これに合わせて``jaxb-core``および``jaxb-impl``のバージョンを``4.0.1``に更新してください。
+
+*[手順の必要なケース]*
+
+jaxbを利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <jaxb-core.version>2.3.0.1</jaxb-core.version>
+    <jaxb-impl.version>2.3.5</jaxb-impl.version>
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <jaxb-core.version>4.0.1</jaxb-core.version>
+    <jaxb-impl.version>4.0.1</jaxb-impl.version>
+    <!-- omitted -->
+</properties>
+----
+
+*[Appendix]*
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する（※）。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+※実行前に、libディレクトリに旧バージョンのjarを残しておかないようにすること。 +
+（誤った依存関係になったり、不要になったjarを移行後に残すことを防ぐため）
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
+
