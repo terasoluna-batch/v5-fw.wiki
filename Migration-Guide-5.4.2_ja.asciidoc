@@ -63,23 +63,23 @@ Spring Boot Dependenciesのバージョンを``2.6.1``から``2.7.7``へバー�
 
 |spring-retry
 |1.3.1
-|*2.0.0*
+|*1.3.4*
 
 |hibernate-validator
 |6.2.0.Final
-|*8.0.0.Final*
+|*6.2.5.Final*
 
 |postgresql
 |42.3.1
-|*42.5.1*
+|*42.3.8*
 
 |jackson-databind
 |2.13.0
-|*2.14.1*
+|*2.13.4.2*
 
 |logback-classic
 |1.2.7
-|*1.4.5*
+|*1.2.11*
 
 |slf4j-api
 |1.7.32
@@ -87,11 +87,11 @@ Spring Boot Dependenciesのバージョンを``2.6.1``から``2.7.7``へバー�
 
 |jakarta.validation-api
 |2.0.2
-|*3.0.2*
+|*2.0.2*
 
 |jakarta.el
 |3.0.4
-|*4.0.2*
+|*3.0.4*
 
 |h2
 |1.4.200
@@ -99,15 +99,15 @@ Spring Boot Dependenciesのバージョンを``2.6.1``から``2.7.7``へバー�
 
 |jakarta.xml.bind-api
 |2.3.3
-|*4.0.0*
+|*2.3.3*
 
 |jaxb-core
 |2.2.7.7
-|*4.0.1*
+|*2.3.0.1*
 
 |jaxb-impl
 |2.3.5
-|*4.0.1*
+|*2.3.7*
 |===
 
 === MyBatisを3.5.7から3.5.11へバージョンアップ
@@ -126,7 +126,7 @@ MyBatisを``3.5.7``から``3.5.11``へバージョンアップしています。
 
 |mybatis-spring
 |2.0.6
-|*2.7.7*
+|*2.1.0*
 |===
 
 == 5.4.1から5.4.2への移行手順
