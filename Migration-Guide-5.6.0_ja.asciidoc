@@ -1,0 +1,912 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 2
+
+= 5.5.0から5.6.0への移行ガイド
+
+== 5.6.0の主な変更点
+
+5.6.0での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``3.0.1``から``3.2.2``へバージョンアップ
+* Spring Frameworkのバージョンを``6.0.3``から``6.1.3``へバージョンアップ
+* Spring Batchのバージョンを``5.0.0``から``5.1.0``へバージョンアップ
+* MyBatisを``3.5.11``から``3.5.15``へバージョンアップ
+* SLF4Jを``1.7.36``から``2.0.12``へバージョンアップ
+* JDK21に対応
+* Jakarta EE 10に対応
+* ジョブ定義のJavaConfig対応
+
+=== Spring Boot Dependenciesのバージョンを``3.0.1``から``3.2.2``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``3.0.1``から``3.2.2``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``6.1.3``、Spring Batchのバージョンは``5.1.0``へバージョンアップされます。 +
+加えて、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|6.0.3
+|*6.1.3*
+
+|spring-beans
+|6.0.3
+|*6.1.3*
+
+|spring-context
+|6.0.3
+|*6.1.3*
+
+|spring-expression
+|6.0.3
+|*6.1.3*
+
+|spring-core
+|6.0.3
+|*6.1.3*
+
+|spring-tx
+|6.0.3
+|*6.1.3*
+
+|spring-jdbc
+|6.0.3
+|*6.1.3*
+
+|spring-jcl
+|6.0.3
+|*6.1.3*
+
+|spring-batch-core
+|5.0.0
+|*5.1.0*
+
+|spring-batch-infrastructure
+|5.0.0
+|*5.1.0*
+
+|spring-retry
+|2.0.0
+|*2.0.5*
+
+|micrometer-core
+|1.10.2
+|*1.12.2*
+
+|micrometer-commons
+|1.10.2
+|*1.12.2*
+
+|micrometer-observation
+|1.10.2
+|*1.12.2*
+
+|hibernate-validator
+|8.0.0.Final
+|*8.0.1.Final*
+
+|postgresql
+|42.5.1
+|*42.6.0*
+
+|logback-classic
+|1.4.5
+|*1.4.14*
+
+|h2
+|2.1.214
+|*2.2.224*
+|===
+
+=== MyBatisを3.5.11から3.5.15へバージョンアップ
+MyBatisを``3.5.11``から``3.5.15``へバージョンアップしています。 +
+これに伴い、Mybatis関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.5.11
+|*3.5.15*
+
+|mybatis-spring
+|3.0.1
+|*3.0.3*
+|===
+
+=== SLF4Jを1.7.36から2.0.12へバージョンアップ
+SLF4Jを``1.7.36``から``2.0.12``へバージョンアップしています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|slf4j-api
+|1.7.36
+|*2.0.12*
+|===
+
+=== JDK21に対応
+Spring Framework ``6.1.3``および Spring Boot Dependencies ``3.2.2``から、``JDK 17``のベースラインを維持しながら``JDK 21``がサポート対象となりました。
+
+共通ライブラリは、``JDK 17``でビルドしたものをMaven Centralで配布しています。
+
+=== Jakarta EE 10に対応
+``Jakarta EE 10``に対応しました。
+
+=== ジョブ定義のJavaConfig対応
+``JavaConfig``でジョブ定義を書く場合のコンテンツを追加しました。 +
+現在、ブランクプロジェクトをはじめとした各種資材では``XMLConfig``と``JavaConfig``両方のコンテンツを提供していますが、将来的に``XMLConfig``側のコンテンツを廃止する可能性があります。
+
+== TERASOLUNA Batch Framework 5.5.0から5.6.0への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|主要依存ライブラリを更新
+|*必須*
+
+|2.
+|SLF4Jのバージョンアップ
+|*必須*
+
+|3.
+|ジョブ定義がJavaConfigに対応
+|*任意*
+
+|4.
+|LaunchContextConfigのJobRegistryBeanPostProcessorの引数を修正
+|*条件付き必須*
+
+|5.
+|LaunchContextConfigのbeanValidatorに@Primaryを追加
+|*条件付き必須*
+
+|6.
+|AsyncBatchDaemonConfigのautomaticJobRegistrarの修正
+|*条件付き必須*
+
+|7.
+|@Valueでプロパティ値が取得できないときに例外をスローするよう変更
+|*条件付き必須*
+
+|8.
+|SimpleJobOperator.start(String jobName, String parameters)が非推奨となったことに伴う修正
+|*推奨*
+
+|9.
+|SimpleJobLauncherクラスが非推奨となった
+|*推奨*
+
+|10.
+|setMaxWaitMillsが非推奨となったことに伴う修正
+|*推奨*
+
+|===
+
+=== [Step 1] 主要依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.5.0.RELEASE
+|*5.6.0.RELEASE*
+
+|Spring Boot Dependencies
+|3.0.1
+|*3.2.2*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+``<properties>``要素にある、``<terasoluna-batch.version>``の内容を``5.5.0.RELEASE``から``5.6.0.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.5.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.6.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``3.0.1``から``3.2.2``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>3.0.1</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>3.2.2</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+=== [Step 2] SLF4Jのバージョンアップ
+SLF4Jを``1.7.36``から``2.0.12``へバージョンアップしています。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``pom.xml``にSLF4Jの独自定義を追加してください。
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <slf4j-api.version>2.0.12</slf4j-api.version>
+    <!-- omitted -->
+</properties>
+<dependencyManagement>
+    <dependencies>
+        <!-- omitted -->
+         <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-api.version}</version>
+        </dependency>
+        <!-- omitted -->
+    </dependencies>
+</dependencyManagement>
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+    </dependency>
+    <!-- omitted -->
+</dependencies>
+----
+
+=== [Step 3] ジョブ定義がJavaConfigに対応
+
+ジョブ定義が``JavaConfig``に対応しました。 +
+移行元プロジェクトが``JavaConfig``を利用している場合と``XMLConfig``を利用している場合の二つの移行方法を示します。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+==== 移行元プロジェクトが``JavaConfig``を利用している場合
+以下の順番で作業を実施してください。
+
+* ブランクプロジェクトの作成
+* ``TerasolunaBatchConfiguration.java``の追加
+* ``LaunchContextConfig.java``の修正
+* ジョブ定義の置き換え
+* ``AsyncBatchDaemonConfig.java``の``classpath``を変更
+
+===== ブランクプロジェクトの生成
+``5.6.0.RELEASE``のブランクプロジェクトを``JavaConfig``で生成してください（以下のガイドラインを参照）。
+
+* https://terasoluna-batch.github.io/guideline/5.6.0.RELEASE/ja/single_index.html#Ch03_CreateProject_HowToCreate
+
+===== ``TerasolunaBatchConfiguration.java``の追加
+<<ブランクプロジェクトの生成>>で生成したブランクプロジェクトから、``src/main/java/com/example/batch/config/TerasolunaBatchConfiguration.java``を移行元プロジェクトの``config``ディレクトリにコピーしてください。 +
+``config``ディレクトリが存在しない場合、<<ブランクプロジェクトの生成>>で生成したブランクプロジェクトを参考に``config``ディレクトリを作成してください。
+
+===== ``LaunchContextConfig.java``の修正
+``@Import``で``TerasolunaBatchConfiguration.class``をインポートしてください。
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+//omitted.
+@Configuration
+@PropertySource(value = "classpath:batch-application.properties")
+public class LaunchContextConfig {
+//omitted.
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+//omitted.
+import org.springframework.context.annotation.Import;
+//omitted.
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+@PropertySource(value = "classpath:batch-application.properties")
+public class LaunchContextConfig {
+//omitted.
+----
+
+``TerasolunaBatchConfiguration``は、動作に必要ないくつかのBean定義を、あらかじめ設定済みにして提供しています。 +
+そのため、以下のBean定義を削除してください。
+
+** ``jobRepository``
+** ``jobRegistry``
+** ``jobExplorer``
+** ``jobLauncher``
+** ``jobOperator``
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+@Configuration
+@PropertySource(value = "classpath:batch-application.properties")
+public class LaunchContextConfig {
+    // omitted.
+    @Bean
+    public JobRepository jobRepository(){
+        // omitted. 
+    }
+    // omitted.
+    @Bean
+    public JobRegistry jobRegistry(){
+        // omitted. 
+    }
+    // omitted.
+    @Bean
+    public JobExplorer jobExplorer(){
+        // omitted. 
+    }
+    // omitted.
+    @Bean
+    public JobLauncher jobLauncher(){
+        // omitted. 
+    }
+    // omitted.
+    @Bean
+    public JobOperator jobOperator(){
+        // omitted. 
+    }
+    // omitted.
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+import org.springframework.context.annotation.Import;
+// omitted.
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+@PropertySource(value = "classpath:batch-application.properties")
+public class LaunchContextConfig {
+    // omitted.
+    // JobRepository,JobRegistry,JobExplorer,JobLauncher,JobOperatorを削除
+    // omitted.
+----
+
+===== ジョブ定義の置き換え
+今まで``xml``で書いていたジョブ定義を、``java``で書いたジョブ定義で置き換えてください（``xml``で書かれたジョブ定義は削除してください）。
+
+ガイドラインでジョブ定義を説明する際には、``JavaConfig/XMLConfig``で対比できるように記載しているので、置き換えの参考にしてください。
+
+===== ``AsyncBatchDaemonConfig.java``の``classpath``を変更
+移行元プロジェクトの``AsyncBatchDaemonConfig.java``を修正してください。
+
+``ApplicationContextFactoryHelper#load``メソッドに与える引数の``classpath``を以下のコード例のように、``JavaConfig``によるジョブ定義のパスに修正してください。
+
+【変更前】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted.
+    @Bean
+    public ApplicationContextFactory[] applicationContextFactories(
+            final ApplicationContext ctx) throws IOException {
+        return new ApplicationContextFactoryHelper(ctx).load(
+                "classpath:/META-INF/jobs/*.xml");
+    }
+----
+
+【変更後】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted.
+    @Bean
+    public ApplicationContextFactory[] applicationContextFactories(
+            final ApplicationContext ctx) throws IOException {
+        return new ApplicationContextFactoryHelper(ctx).load(
+                "classpath:/jobs/**/*.class");
+    }
+----
+
+==== 移行元プロジェクトが``XMLConfig``を利用している場合
+以下の順番で作業を実施してください。
+
+* ブランクプロジェクトの作成
+* 共通Bean定義ファイル（.java）の追加
+* 共通Bean定義ファイル（.xml）の削除
+* ジョブ定義の置き換え
+
+===== ブランクプロジェクトの作成
+``5.6.0.RELEASE``のブランクプロジェクトを``JavaConfig``で作成してください（以下のガイドラインを参照）。
+
+* https://terasoluna-batch.github.io/guideline/5.6.0.RELEASE/ja/single_index.html#Ch03_CreateProject_HowToCreate
+
+===== 共通Bean定義ファイル（.java）の追加
+<<ブランクプロジェクトの生成>>で生成したブランクプロジェクトから、以下の共通Bean定義ファイル（.java）を移行元プロジェクトの``config``ディレクトリにコピーしてください。 +
+``config``ディレクトリが存在しない場合、<<ブランクプロジェクトの生成>>で生成したブランクプロジェクトを参考に``config``ディレクトリを作成してください。
+
+* ``src/main/java/org/terasoluna/batch/config/helper/ApplicationContextFactoryHelper.java``
+* ``src/main/java/org/terasoluna/batch/config/AsyncBatchDaemonConfig.java``
+* ``src/main/java/org/terasoluna/batch/config/JobBaseContext.java``
+* ``src/main/java/org/terasoluna/batch/config/LaunchContextConfig.java``
+
+===== 共通Bean定義ファイル（.xml）の削除
+以下の共通Bean定義ファイル（.xml）を削除してください。
+
+* ``src/main/resources/META-INF/spring/async-batch-daemon.xml``
+* ``src/main/resources/META-INF/spring/job-base-context.xml``
+* ``src/main/resources/META-INF/spring/launch-context.xml``
+
+===== ジョブ定義の置き換え
+今まで``xml``で書いていたジョブ定義を、``java``で書いたジョブ定義で置き換えてください（``xml``で書かれたジョブ定義は削除してください）。
+
+ガイドラインでジョブ定義を説明する際には、``JavaConfig/XMLConfig``で対比できるように記載しているので、置き換えの参考にしてください。
+
+==== ジョブの実行方法
+
+``XMLConfig``と``JavaConfig``では、実行コマンドの引数に指定するものが異なります。
+
+* ``XMLConfig``の場合
+** ``META-INF/jobs``配下のジョブ定義ファイル（XMLファイル）のパス
+* ``JavaConfig``の場合
+** ジョブ定義ファイル（Javaクラス）の``FQCN``
+
+ブランクプロジェクトのREADMEに実行コマンドが記載されているので参考にしてください。 +
+https://github.com/terasoluna-batch/v5-sample?tab=readme-ov-file#run
+
+
+=== [Step 4] LaunchContextConfigのJobRegistryBeanPostProcessorの引数を修正
+
+``LaunchContextConfig``にある``jobRegistryBeanPostProcessor``の引数である``JobRegistry``に``@Qualifier``を追加します。
+
+*[手順の必要なケース]*
+
+JavaConfigを利用する場合、必須です。
+
+*[変更方法]*
+
+``LaunchContextConfig``にある``jobRegistryBeanPostProcessor``の引数である``JobRegistry``に``@Qualifier("jobRegistry")``を追加してください。
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+@Bean
+public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(
+        JobRegistry jobRegistry) {
+// omitted.
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+@Bean
+public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(
+        @Qualifier("jobRegistry") JobRegistry jobRegistry) {
+// omitted.
+----
+
+=== [Step 5] LaunchContextConfigのbeanValidatorに@Primaryを追加
+
+Validatorの型がBean定義で重複してしまうため``@Primary``を追加します。
+
+*[手順の必要なケース]*
+
+非同期バッチ（DBポーリング）を利用する場合、この対応は必須です。
+
+*[変更方法]*
+
+``LaunchContextConfig``にある``beanValidator``のBean定義に``@Primary``を追加してください。
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+public class LaunchContextConfig {
+    // omitted.
+    @Bean
+    public Validator beanValidator() {
+    // omitted.
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+import org.springframework.context.annotation.Primary;
+// omitted.
+public class LaunchContextConfig {
+    // omitted.
+    @Bean
+    @Primary
+    public Validator beanValidator() {
+    // omitted.
+----
+
+=== [Step 6] AsyncBatchDaemonConfigのautomaticJobRegistrarの修正
+
+``automaticJobRegistrar``のBean定義に、リソースを初期化する処理を追加します。
+
+*[手順の必要なケース]*
+
+以下の2つの条件を満たしている場合、この対応は必須です。
+
+* JavaConfigを利用する
+* 非同期バッチ（DBポーリング）を利用する
+
+*[変更方法]*
+
+``AsyncBatchDaemonConfig``にある``automaticJobRegistrar``のBean定義を修正してください。
+
+【変更前】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted.
+@Bean
+public AutomaticJobRegistrar automaticJobRegistrar(ResourceLoader resourceLoader, JobRegistry jobRegistry,
+    ApplicationContextFactory[] applicationContextFactories) throws Exception {
+    // omitted.
+    automaticJobRegistrar.setJobLoader(defaultJobLoader);
+    return automaticJobRegistrar;
+}
+// omitted.
+----
+
+【変更後】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted.
+@Bean
+public AutomaticJobRegistrar automaticJobRegistrar(ResourceLoader resourceLoader, JobRegistry jobRegistry,
+    ApplicationContextFactory[] applicationContextFactories) throws Exception {
+    // omitted.
+    automaticJobRegistrar.setJobLoader(defaultJobLoader);
+    automaticJobRegistrar.afterPropertiesSet();
+    return automaticJobRegistrar;
+}
+// omitted.
+----
+
+=== [Step 7] @Valueでプロパティ値が取得できないときに例外をスローするよう変更
+``@Value``でプロパティ値が取得できないときに、``java.lang.IllegalArgumentException``をスローするように変更しました。
+
+*[手順の必要なケース]*
+
+``@Value``でプロパティ値が取得できないときに例外をスローすることを期待する場合、この対応は必須です。
+
+*[変更方法]*
+
+==== JavaConfigの場合
+
+
+``@Value``のデフォルト値を設定している箇所があれば、必要に応じて削除してください。
+
+以下は、``AsyncBatchDaemonConfig.java``および、``LaunchContextCofig.java``のデフォルト値（``null``）を削除する方法となります。
+
+* AsyncBatchDaemonConfig.java
+
+【変更前】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted
+    @Bean
+    public ThreadPoolTaskExecutor daemonTaskExecutor(
+            @Value("${async-batch-daemon.job-concurrency-num:#{null}}") int concurrency) {
+// omitted
+    @Bean
+    public ThreadPoolTaskScheduler daemonTaskScheduler(
+            @Value("${async-batch-daemon.scheduler.size:#{null}}") int size) {
+// omitted
+    public DataSourceInitializer asyncDataSourceInitializer(
+            @Qualifier("adminDataSource") DataSource adminDataSource,
+            @Value("${data-source.initialize.enabled:false}") boolean enabled,
+            @Value("${async-batch-daemon.schema.script:#{null}}") Resource script,
+            @Value("${terasoluna-batch.commit.script:#{null}}") Resource commitScript) {
+// omitted
+----
+
+【変更後】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted
+    @Bean
+    public ThreadPoolTaskExecutor daemonTaskExecutor(
+            @Value("${async-batch-daemon.job-concurrency-num}") int concurrency) {
+// omitted
+    @Bean
+    public ThreadPoolTaskScheduler daemonTaskScheduler(
+            @Value("${async-batch-daemon.scheduler.size}") int size) {
+// omitted
+    public DataSourceInitializer asyncDataSourceInitializer(
+            @Qualifier("adminDataSource") DataSource adminDataSource,
+            @Value("${data-source.initialize.enabled:false}") boolean enabled,
+            @Value("${async-batch-daemon.schema.script}") Resource script,
+            @Value("${terasoluna-batch.commit.script}") Resource commitScript) {
+// omitted
+----
+
+* LaunchContextConfig.java
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted
+    @Bean(destroyMethod = "close")
+    public BasicDataSource adminDataSource(
+            @Value("${admin.jdbc.driver:#{null}}") String driverClassName,
+            @Value("${admin.jdbc.url:#{null}}") String url,
+            @Value("${admin.jdbc.username:#{null}}") String username,
+            @Value("${admin.jdbc.password:#{null}}") String password) {
+// omitted
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted
+    @Bean(destroyMethod = "close")
+    public BasicDataSource adminDataSource(
+            @Value("${admin.jdbc.driver}") String driverClassName,
+            @Value("${admin.jdbc.url}") String url,
+            @Value("${admin.jdbc.username}") String username,
+            @Value("${admin.jdbc.password}") String password) {
+// omitted
+----
+
+==== XMLConfigの場合
+
+``launch-context.xml``の``<context:property-placeholder>``に``ignore-unresolvable属性``で``true``を指定している箇所があれば、削除してください。
+
+また、``@Value``のデフォルト値を設定している箇所があれば、必要に応じて削除してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<!-- ommited -->
+    <context:property-placeholder location="classpath:batch-application.properties"
+            ignore-resource-not-found="false"
+            ignore-unresolvable="true"
+            order="1"/>
+<!-- ommited -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- ommited -->
+    <context:property-placeholder location="classpath:batch-application.properties"
+            ignore-resource-not-found="false"
+            order="1"/>
+<!-- ommited -->
+----
+
+=== [Step 8] SimpleJobOperator.start(String jobName, String parameters)が非推奨となったことに伴う修正
+``org.springframework.batch.core.launch.support.SimpleJobOperator.start(String jobName, String parameters)``メソッドが非推奨になりました。 +
+かわりに``org.springframework.batch.core.launch.support.SimpleJobOperator.start(String jobName, Properties parameters)``メソッドを使用してください。
+
+*[手順の必要なケース]*  
+
+``SimpleJobOperator.start(String jobName, String parameters)``を利用している場合、この対応は推奨です。 +
+ガイドラインの記載範囲では、非同期実行（Webコンテナ）の利用時が該当します。
+
+*[変更方法]*
+
+``SimpleJobOperator.start(String jobName, String parameters)``にかわり、``SimpleJobOperator.start(String jobName, Properties parameters)``を使用してください。 +
+以下は、非同期実行（Webコンテナ）の場合の変更例となります。
+
+【変更前】
+[source, java]
+.JobController.java
+----
+//omitted.
+Long jobExecutionId = jobOperator.start('jobSample01', 'param1=dummy1 param2=dummy2')
+//omitted.
+----
+
+【変更後】
+[source, java]
+.JobController.java
+----
+//omitted.
+Properties properties = new Properties();
+properties.setProperty("param1", "dummy1");
+properties.setProperty("param2", "dummy2");
+Long jobExecutionId = jobOperator.start('jobSample01', properties);
+//omitted.
+----
+
+=== [Step 9] SimpleJobLauncherクラスが非推奨となった
+``org.springframework.batch.core.launch.support.SimpleJobLauncher``クラスが非推奨になりました。 +
+それに伴い、``org.springframework.batch.core.launch.support.TaskExecutorJobLauncher``に変更するため、Bean定義を修正します。
+
+*[手順の必要なケース]*  
+
+XMLConfigを利用する場合、推奨です。
+
+*[変更方法]*
+
+``launch-context.xml``において、``TaskExecutorJobLauncher``が利用する``SyncTaskExecutor``のBean定義を追加し、``SimpleJobLauncher``の代わりに``TaskExecutorJobLauncher``のBean定義を変更します。
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted. -->
+<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.SimpleJobLauncher"
+          p:jobRepository-ref="jobRepository" />
+<!-- omitted. -->
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- omitted. -->
+<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.TaskExecutorJobLauncher"
+        p:jobRepository-ref="jobRepository"
+        p:taskExecutor-ref="syncTaskExecutor" />
+<bean id="syncTaskExecutor" class="org.springframework.core.task.SyncTaskExecutor"/>
+<!-- omitted. -->
+----
+
+=== [Step 10] setMaxWaitMillisが非推奨となったことに伴う修正
+
+``org.aparhe.commons.dbcps.BasicDataSource.setMaxWaitMillis``メソッドが非推奨になりました。 +
+それに伴いBean定義を修正します。
+
+*[手順の必要なケース]*  
+
+JavaConfigを利用する場合、推奨です。
+
+*[変更方法]*
+
+``LaunchContextConfig.java``にある``adminDataSource``のBean定義を修正してください。
+
+``org.aparhe.commons.dbcps.BasicDataSource.setMaxWaitMillis``メソッドの代わりに、``org.aparhe.commons.dbcps.BasicDataSource.setMaxWait``メソッドを使用してください。
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+@Bean(destroyMethod = "close")
+public BasicDataSource adminDataSource(
+// omitted.
+    dataSource.setMaxWaitMillis(5000);
+// omitted.
+}
+// omitted.
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted.
+import java.time.Duration;
+// omitted.
+@Bean(destroyMethod = "close")
+public BasicDataSource adminDataSource(
+// omitted.
+    dataSource.setMaxWait(Duration.ofMillis(5000L));
+// omitted.
+}
+// omitted.
+----
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する（※）。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+※実行前に、libディレクトリに旧バージョンのjarを残しておかないようにすること。 +
+（誤った依存関係になったり、不要になったjarを移行後に残すことを防ぐため）
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
+
