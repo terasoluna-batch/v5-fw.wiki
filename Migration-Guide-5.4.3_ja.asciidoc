@@ -1,0 +1,399 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 2
+
+= 5.4.2から5.4.3への移行ガイド
+
+== 5.4.3の主な変更点
+
+5.4.3での主な変更点は以下のとおりです。
+
+* Spring Boot Dependenciesのバージョンを``2.7.7``から``2.7.18``へバージョンアップ
+* Spring Frameworkのバージョンを``5.3.24``から``5.3.31``へバージョンアップ
+* Spring Batchのバージョンを``4.3.7``から``4.3.10``へバージョンアップ
+* MyBatisを``3.5.11``から``3.5.15``へバージョンアップ
+* Logbackを``1.2.11``から``1.3.14``へバージョンアップ
+* SLF4Jを``1.7.36``から``2.0.12``へバージョンアップ
+* PostgreSQLのJDBCドライバーを``42.5.1``から``42.7.1``へバージョンアップ
+
+=== Spring Boot Dependenciesのバージョンを``2.7.7``から``2.7.18``へバージョンアップ
+Spring Boot Dependenciesのバージョンを``2.7.7``から``2.7.18``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.3.31``、Spring Batchのバージョンは``4.3.10``へバージョンアップされます。 +
+加えて、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|spring-aop
+|5.3.24
+|*5.3.31*
+
+|spring-beans
+|5.3.24
+|*5.3.31*
+
+|spring-context
+|5.3.24
+|*5.3.31*
+
+|spring-expression
+|5.3.24
+|*5.3.31*
+
+|spring-core
+|5.3.24
+|*5.3.31*
+
+|spring-tx
+|5.3.24
+|*5.3.31*
+
+|spring-jdbc
+|5.3.24
+|*5.3.31*
+
+|spring-jcl
+|5.3.24
+|*5.3.31*
+
+|spring-batch-core
+|4.3.7
+|*4.3.10*
+
+|spring-batch-infrastructure
+|4.3.7
+|*4.3.10*
+
+|jackson-databind
+|2.13.4.2
+|*2.13.15*
+
+|micrometer-core
+|1.9.6
+|*1.9.17*
+|===
+
+=== MyBatisを3.5.11から3.5.15へバージョンアップ
+MyBatisを``3.5.11``から``3.5.15``へバージョンアップしています。 +
+これに伴い、Mybatis関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|mybatis
+|3.5.11
+|*3.5.15*
+
+|mybatis-spring
+|2.1.0
+|*2.1.2*
+|===
+
+=== Logbackを1.2.11から1.3.14へバージョンアップ
+Logbackを``1.2.11``から``1.3.14``へバージョンアップしています。 +
+これに伴い、Logback関連のライブラリについて以下のとおり変更しています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|logback-classic
+|1.2.11
+|*1.3.14*
+
+|logback-core
+|1.2.11
+|*1.3.14*
+|===
+
+=== SLF4Jを1.7.36から2.0.12へバージョンアップ
+SLF4Jを``1.7.36``から``2.0.12``へバージョンアップしています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|slf4j-api
+|1.7.36
+|*2.0.12*
+|===
+
+=== PostgreSQLのJDBCドライバーを42.5.1から42.7.1へバージョンアップ
+PostgreSQLのJDBCドライバーを``42.5.1``から``42.7.1``へバージョンアップしています。
+
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|postgresql
+|42.5.1
+|*42.7.1*
+|===
+
+== TERASOLUNA Batch Framework 5.4.2から5.4.3への移行手順
+
+移行手順は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="10,75,15", options="header"]
+|===
+|手順
+|手続き
+|必要性
+
+|1.
+|主要依存ライブラリを更新
+|*必須*
+
+|2.
+|ログライブラリのバージョンアップ
+|*必須*
+
+|3.
+|PostgreSQLのJDBCドライバーのバージョンアップ
+|*任意*
+|===
+
+=== [Step 1] 主要依存ライブラリを更新
+
+TERASOLUNA Batch Framework for Java (5.x)の共通ライブラリと依存ライブラリを更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.4.2.RELEASE
+|*5.4.3.RELEASE*
+
+|Spring Boot Dependencies
+|2.7.7
+|*2.7.18*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+``<properties>``要素にある、``<terasoluna-batch.version>``の内容を``5.4.2.RELEASE``から``5.4.3.RELEASE``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.4.2.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.4.3.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>``要素にある、``<org.springframework.boot.version>``の内容を``2.7.7``から``2.7.18``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.7.7</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <org.springframework.boot.version>2.7.18</org.springframework.boot.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+=== [Step 2] ログライブラリのバージョンアップ
+Logbackを``1.2.11``から``1.3.14``へバージョンアップしています。 +
+これに伴い、Logback関連のライブラリについて以下のとおり変更しています。
+[cols="40,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|logback-classic
+|1.2.11
+|*1.3.14*
+
+|logback-core
+|1.2.11
+|*1.3.14*
+
+|slf4j-api
+|1.7.36
+|*2.0.12*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``pom.xml``に独自定義を追加してください。
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <logback-core.version>1.3.14</logback-core.version>
+    <logback-classic.version>1.3.14</logback-classic.version>
+    <slf4j-api.version>2.0.12</slf4j-api.version>
+    <!-- omitted -->
+</properties>
+<dependencyManagement>
+    <dependencies>
+        <!-- omitted -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+            <version>${logback-core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback-classic.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-api.version}</version>
+        </dependency>
+        <!-- omitted -->
+    </dependencies>
+</dependencyManagement>
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-core</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+    </dependency>
+    <!-- omitted -->
+</dependencies>
+----
+
+=== [Step 3] PostgreSQLのJDBCドライバーのバージョンアップ
+PostgreSQLのJDBCドライバーを42.5.1から42.7.1へバージョンアップしています。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。
+
+``<properties>``要素にある、``<postgresql.version>``の内容を``42.5.1``から``42.7.1``に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <postgresql.version>42.5.1</postgresql.version>
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <postgresql.version>42.7.1</postgresql.version>
+    <!-- omitted -->
+</properties>
+----
+
+*[Appendix]*
+
+=== ライブラリを更新する方法
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのルートディレクトリに移動し、以下のコマンドを発行する（※）。
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+※実行前に、libディレクトリに旧バージョンのjarを残しておかないようにすること。 +
+（誤った依存関係になったり、不要になったjarを移行後に残すことを防ぐため）
+
+上記コマンドにより、以下が生成される。
+
+* <ルートディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <ルートディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
