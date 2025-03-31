@@ -1,0 +1,1143 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 4
+
+= 5.6.0から5.7.0への移行ガイド
+
+本ドキュメントでは5.6.0から5.7.0への移行方法を示します。 +
+ガイドラインにおける変更点などはガイドラインの https://terasoluna-batch.github.io/guideline/current/ja/Ch01_ChangeLog.html[変更履歴] をご確認ください。
+
+== 5.7.0の主な変更点
+
+5.7.0での主な変更点は以下のとおりです。
+
+* terasoluna-dependenciesに対応
+* Spring Boot Dependenciesのバージョンを``3.2.2``から``3.4.1``へバージョンアップ
+* Spring Frameworkのバージョンを``6.1.3``から``6.2.1``へバージョンアップ
+* Spring Batchのバージョンを``5.1.0``から``5.2.1``へバージョンアップ
+
+=== terasoluna-dependenciesに対応
+TERASOLUNA Batch Framework 5.7.0から依存ライブラリのバージョン管理に https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]を利用するようになりました。 +
+
+=== 依存ライブラリのバージョンアップ
+TERASOLUNA Batch Framework 5.7.0では、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies] ``2.0.0.RELEASE``を利用します。
+
+Spring Boot Dependenciesのバージョンは``3.2.2``から``3.4.1``へバージョンアップしています。
+
+この移行に伴い、Spring Frameworkのバージョンは``6.2.1``、Spring Batchのバージョンは``5.2.1``へバージョンアップされます。
+
+加えて、terasoluna-dependencies ``2.0.0.RELEASE``とSpring Boot Dependencies ``3.4.1``によって、以下の依存ライブラリのバージョンが更新されます。
+
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|terasoluna-batch
+|5.6.0.RELEASE
+|*5.7.0.RELEASE*
+
+|spring-batch-core
+|5.1.0
+|*5.2.1*
+
+|spring-batch-infrastructure
+|5.1.0
+|*5.2.1*
+
+|spring-aop
+|6.1.3
+|*6.2.1*
+
+|spring-beans
+|6.1.3
+|*6.2.1*
+
+|spring-context
+|6.1.3
+|*6.2.1*
+
+|spring-expression
+|6.1.3
+|*6.2.1*
+
+|spring-core
+|6.1.3
+|*6.2.1*
+
+|spring-tx
+|6.1.3
+|*6.2.1*
+
+|spring-jdbc
+|6.1.3
+|*6.2.1*
+
+|spring-oxm
+|6.1.3
+|*6.2.1*
+
+|spring-retry
+|2.0.5
+|*2.0.11*
+
+|spring-webmvc
+|6.1.3
+|*6.2.1*
+
+|mybatis
+|3.5.15
+|*3.5.17*
+
+|mybatis-spring
+|3.0.3
+|*3.0.4*
+
+|jakarta.inject-api
+|2.0.1
+|*2.0.1*
+
+|logback-classic
+|1.4.14
+|*1.5.12*
+
+|jcl-over-slf4j
+|2.0.11
+|*2.0.16*
+
+|slf4j-api
+|2.0.12
+|*2.0.16*
+
+|jakarta.validation-api
+|3.0.2
+|*3.0.2*
+
+|hibernate-validator
+|8.0.1.Final
+|*8.0.2.Final*
+
+|commons-dbcp2
+|2.10.0
+|*2.12.0*
+
+|jakarta.el
+|4.0.2
+|*-*
+
+|tomcat-embed-el
+|-
+|*10.1.34*
+
+|h2
+|2.2.224
+|*2.3.232*
+
+|postgresql
+|42.7.1
+|*42.7.4*
+
+|jackson-databind
+|2.15.3
+|*2.18.2*
+
+|jakarta.xml.bind-api
+|4.0.1
+|*4.0.2*
+
+|jaxb-core
+|4.0.4
+|*-*
+
+|jaxb-impl
+|4.0.4
+|*4.0.5*
+|===
+
+※ ``-``は利用していないライブラリを示します。
+
+== TERASOLUNA Batch Framework 5.6.0から5.7.0への移行方法
+
+移行方法は、以下のとおりです。 
+
+2.1. ブランクプロジェクトのpomの修正 の手順は最初に実施してください。 +
+それ以外の移行方法は、順不同で実施できます。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="75,15", options="header"]
+|===
+|移行内容
+|必要性
+
+|terasoluna-dependenciesの導入
+|*必須*
+
+|EL式の実装ライブラリの変更
+|*必須*
+
+|Mavenプラグインのバージョンアップに伴う修正
+|*必須*
+
+|JobRegistryBeanPostProcessorの非推奨への対応
+|*必須*
+
+|JAXBのライブラリの更新
+|*条件付き必須*
+
+|JavaConfig利用時におけるAsyncBatchDaemonの引数の必須指定化への対応
+|*条件付き必須*
+
+|JavaConfigの非推奨メソッドの修正
+|*条件付き必須*
+
+|Oracle Database のスキーマファイル名の変更
+|*条件付き必須*
+
+|Aparhe Commons DBCPのsetMaxWaitMillisの非推奨への対応
+|*推奨*
+
+|JavaConfigにおけるPropertySourceの重複定義を削除
+|*推奨*
+
+|Spring Batchのバグ（BATCH-2315）解消に伴う対応
+|*推奨*
+
+|Oracle JDBCドライバのartifactIdを更新
+|*任意*
+|===
+
+
+=== ``terasoluna-dependencies``の導入
+
+5.7.0から依存ライブラリのバージョン管理に https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies] を利用するようになりました。 +
+それに伴い、``pom.xml``内のTERASOLUNA Batch Frameworkの依存ライブラリのバージョンを指定している記述を削除し、``org.terasoluna.bom.terasoluna-dependencies``を利用するように記述を変更します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+ここでの変更は、以下の順で記載します。
+
+<<不要なバージョン指定の削除,2.1.1. 不要なバージョン指定の削除>> +
+<<不要なプロパティ定義の削除,2.1.2. 不要なプロパティ定義の削除と``terasoluna.gfw.bom.version``の追加>> +
+<<不要なdependencyManagementの削除,2.1.3. 不要な``dependencyManagement``の削除と``org.terasoluna.bom.terasoluna-dependencies``の追加>> +
+
+[[不要なバージョン指定の削除]]
+==== 不要なバージョン指定の削除
+プロジェクトの``pom.xml``を更新します。 +
+https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]の定義を使ってバージョンを解決する場合は、各プロジェクトからバージョン定義を削除する必要があります。 +
+5.6.0のガイドライン等で紹介しているライブラリや、5.6.0のブランクプロジェクトで定義していたライブラリを以下に示します。 +
+これらについて https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]に定義されているバージョンでライブラリを利用するか、判断してください。 +
+https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]に定義されているバージョンを利用する場合は、プロジェクト側で定義している``pom.xml``からバージョン定義を削除し、利用せずプロジェクト固有で定義したものは削除しないよう注意してください。
+
+
+[cols="30,30,50", options="header"]
+|===
+|groupId
+|artifactId
+|備考
+
+|org.springframework.boot
+|spring-boot-dependencies
+|
+
+|org.glassfish
+|jakarta.el
+|ライブラリの変更があります。後続の<<EL式の実装ライブラリの変更>>を参照ください。
+
+|org.postgresql
+|postgresql
+|https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]のバージョン定義は、 https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#570release-2025-03-31[Tested Environment]に合わせて定義しています。必要に応じてバージョン等は変更ください。
+
+|com.oracle.database.jdbc
+|ojdbc17
+|https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]のバージョン定義は、 https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#570release-2025-03-31[Tested Environment]に合わせて定義しています。必要に応じてバージョン等は変更ください。 +
+なお、利用するライブラリやバージョンの決定の際には、後続の<<Oracle JDBCドライバのartifactIdを更新>>も参照ください。
+
+|org.slf4j
+|slf4j-api
+|
+
+|com.sun.xml.bind
+|jaxb-core
+|ライブラリの変更があります。後続の<<JAXBのライブラリの更新>>を参照ください。
+
+|com.sun.xml.bind
+|jaxb-impl
+|ライブラリの変更があります。後続の<<JAXBのライブラリの更新>>を参照ください。
+
+|===
+
+[[不要なプロパティ定義の削除]]
+==== 不要なプロパティ定義の削除と``terasoluna.gfw.bom.version``の追加
+
+``<properties>``要素に、``<terasoluna.gfw.bom.version>``を追加し、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies]で定義しているライブラリのバージョンの記述を削除します。 +
+以下に示すのは、5.6.0から5.7.0のブランクプロジェクトの移行例です。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <org.springframework.boot.version>3.2.2</org.springframework.boot.version>  <!-- この行を削除 -->
+    <terasoluna-batch.version>5.6.0.RELEASE</terasoluna-batch.version>  <!-- バージョンの更新 -->
+
+    <!-- == Jakarta == -->
+    <jakarta.el.version>4.0.2</jakarta.el.version>  <!-- この行を削除 -->
+
+    <!-- == slf4j-api == -->
+    <slf4j-api.version>2.0.12</slf4j-api.version>  <!-- この行を削除 -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <terasoluna-batch.version>5.7.0.RELEASE</terasoluna-batch.version>  <!-- バージョンの更新 -->
+    <terasoluna.gfw.bom.version>2.0.0.RELEASE</terasoluna.gfw.bom.version>  <!-- この行を追加 -->
+</properties>
+----
+
+[[不要なdependencyManagementの削除]]
+==== 不要なdependencyManagementの削除と``org.terasoluna.bom.terasoluna-dependencies``の追加
+
+``<dependencyManagement>``要素に、``org.terasoluna.bom.terasoluna-dependencies``を追加し、``terasoluna-dependencies``で定義しているライブラリの記述を削除します。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencyManagement>
+    <dependencies>
+        <!-- 削除(ここから) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>${org.springframework.boot.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- 削除(ここまで) -->
+
+        <dependency>
+            <groupId>org.terasoluna.batch</groupId>
+            <artifactId>terasoluna-batch</artifactId>
+            <version>${terasoluna-batch.version}</version>
+        </dependency>
+
+        <!-- 削除(ここから) -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.el</artifactId>
+            <version>${jakarta.el.version}</version>
+        </dependency>
+
+        <!-- == Begin slf4j-api == -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-api.version}</version>
+        </dependency>
+        <!-- == End slf4j-api == -->
+        <!-- 削除(ここまで) -->
+
+    </dependencies>
+</dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.terasoluna.batch</groupId>
+            <artifactId>terasoluna-batch</artifactId>
+            <version>${terasoluna-batch.version}</version>
+        </dependency>
+
+        <!-- 追加(ここから) -->
+        <dependency>
+            <groupId>org.terasoluna.bom</groupId>
+            <artifactId>terasoluna-dependencies</artifactId>
+            <version>${terasoluna.gfw.bom.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- 追加(ここまで) -->
+
+    </dependencies>
+</dependencyManagement>
+----
+
+[[jakarta.el]]
+=== EL式の実装ライブラリの変更
+
+https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.0.RELEASE/pom.xml[terasoluna-dependencies] では、``org.glassfish:jakarta.el``の代わりに``org.apache.tomcat.embed:tomcat-embed-el``を使用します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新します。 +
+``<dependency>``要素の``<groupId>``と``<artifactId>``の内容を以下のように変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.glassfish</groupId>
+        <artifactId>jakarta.el</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-el</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+----
+
+=== Mavenプラグインのバージョンアップに伴う修正
+
+ブランクプロジェクトの``pom.xml``で利用しているプラグインのバージョンを更新します。
+プロジェクト固有のプラグインとの組み合わせで動作しなくなる可能性があるため、プラグイン更新後の動作検証が必要になります。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新します。
+
+``<properties>``要素にあるプラグインのバージョンを更新します。 +
+以下は、ブランクプロジェクトの``pom.xmlで``利用しているプラグインのバージョンの変更点です。
+
+[cols="50,25,25", options="header"]
+|===
+|プラグイン名
+|変更前のバージョン
+|*変更後のバージョン*
+
+|maven-compiler-plugin
+|3.10.1
+|*3.13.0*
+
+|maven-jar-plugin
+|3.2.2
+|*3.4.2*
+
+|===
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
+    <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+    <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+</properties>
+----
+
+=== JobRegistryBeanPostProcessorの非推奨への対応
+
+``org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor``はSpring Batch ``5.2.1``で非推奨となりました。 +
+これにより、``org.springframework.batch.core.configuration.support.JobRegistrySmartInitializingSingleton``を使用するよう、Bean定義を修正する必要があります。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法（JavaConfigの場合）]*
+
+``LaunchContextConfig.java``、``AsyncBatchDaemonConfig.java``から``JobRegistryBeanPostProcessor``を削除してください。 +
+``TerasolunaBatchConfiguration.java``の親クラス``DefaultBatchConfiguration``に``JobRegistrySmartInitializingSingleton``が含まれているため、``JobRegistrySmartInitializingSingleton``の明示的なBean定義は不要です。
+
+【削除対象】
+[source, java]
+.LaunchContextConfig.java、AsyncBatchDaemonConfig.java
+----
+import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;  // この行を削除
+
+// omitted
+
+    // 削除（ここから）
+    @Bean
+    public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(
+            @Qualifier("jobRegistry") JobRegistry jobRegistry) {
+        final JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor = new JobRegistryBeanPostProcessor();
+        jobRegistryBeanPostProcessor.setJobRegistry(jobRegistry);
+        return jobRegistryBeanPostProcessor;
+    }
+    // 削除（ここまで）
+----
+
+*[変更方法（XMLConfigの場合）]*
+
+``launch-context.xml``、``async-batch-daemon.xml``の``JobRegistryBeanPostProcessor``を``JobRegistrySmartInitializingSingleton``に修正してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml、async-batch-daemon.xml
+----
+<bean class="org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor"
+       p:jobRegistry-ref="jobRegistry"/>
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml、async-batch-daemon.xml
+----
+<bean class="org.springframework.batch.core.configuration.support.JobRegistrySmartInitializingSingleton"
+       p:jobRegistry-ref="jobRegistry"/>
+----
+
+[[JAXBのライブラリの更新]]
+=== JAXBのライブラリの更新
+
+link:https://terasoluna-batch.github.io/guideline/5.7.0.RELEASE/ja/single_index.html#Ch05_FileAccess_HowToExtend_Xml_Input[TERASOLUNA Batch 5.x 開発ガイドライン「5.3.3.3.2. 入力」]の「依存ライブラリの追加」に示されているようにJAXBを利用する場合は、使用するライブラリとバージョンを更新してください。 
+
+*[手順の必要なケース]*
+
+JAXBを利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新します。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-oxm</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>jakarta.xml.bind</groupId>
+        <artifactId>jakarta.xml.bind-api</artifactId>
+    </dependency>
+
+    <!-- 削除（ここから） -->
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-core</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+    <!-- 削除（ここまで） -->
+
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-oxm</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>jakarta.xml.bind</groupId>
+        <artifactId>jakarta.xml.bind-api</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+----
+
+=== JavaConfig利用時におけるAsyncBatchDaemonの引数の必須指定化への対応
+
+JavaConfigで非同期バッチデーモンを使用する場合、``org.terasoluna.batch.async.db.AsyncBatchDaemon``の第一引数にBean定義ファイル(``AsyncBatchDaemonConfig.java``)のパッケージパスを指定して起動する必要があります。
+
+*[手順の必要なケース]*
+
+5.6.0で``JavaConfig``を利用しており、``org.terasoluna.batch.config``の名前でプロジェクトを作成し、AsyncBatchDaemonを引数無しで起動している場合、必須です。
+
+*[変更方法]*
+
+第一引数にBean定義ファイルのパスを追加してAsyncBatchDaemonを起動します。
+
+【変更前】
+[source,console]
+----
+$ # Start AsyncBatchDaemon
+$ java -cp dependency/* org.terasoluna.batch.async.db.AsyncBatchDaemon
+----
+
+【変更後】
+[source,console]
+----
+$ # Start AsyncBatchDaemon
+$ java -cp dependency/* org.terasoluna.batch.async.db.AsyncBatchDaemon org.terasoluna.batch.config.AsyncBatchDaemonConfig
+----
+
+上記は、Bean定義ファイルのFQCNが``org.terasoluna.batch.config.AsyncBatchDaemonConfig``の場合の例となります。現在起動時に使用するBean定義ファイルのFQCNに置き換えてください。
+
+=== JavaConfigの非推奨メソッドの修正
+
+``org.springframework.batch.core.configuration.support.DefaultBatchConfiguration#jobOperator()``メソッドが非推奨になりました。 +
+そのため、``TerasolunaBatchConfiguration.java`` で ``@Override`` している ``jobOperator()`` メソッドを、 +
+``jobOperator(jobRepository, jobExplorer, jobRegistry, jobLauncher)``に変更する必要があります。
+
+*[手順の必要なケース]*
+
+``JavaConfig``を利用する場合、この対応は必須です。
+
+*[変更方法]*
+
+``TerasolunaBatchConfiguration.java`` で ``DefaultBatchConfiguration#jobOperator()`` を ``@Override`` している
+``jobOperator()`` メソッドを、下記のように修正してください。
+
+【変更前】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+@Configuration
+public class TerasolunaBatchConfiguration extends DefaultBatchConfiguration {
+
+// omitted
+
+    @Override
+    @Bean
+    public JobOperator jobOperator() throws BatchConfigurationException {
+        JobOperatorFactoryBean jobOperatorFactoryBean = new JobOperatorFactoryBean();
+        jobOperatorFactoryBean.setTransactionManager(
+            getTransactionManager());
+        jobOperatorFactoryBean.setJobRepository(jobRepository());
+        jobOperatorFactoryBean.setJobExplorer(jobExplorer());
+        jobOperatorFactoryBean.setJobRegistry(jobRegistry());
+        jobOperatorFactoryBean.setJobLauncher(jobLauncher());
+        JobParametersConverterImpl jobParametersConverter = new JobParametersConverterImpl(
+            getDataSource());
+        jobOperatorFactoryBean.setJobParametersConverter(
+            jobParametersConverter);
+        try {
+            jobParametersConverter.afterPropertiesSet();
+            jobOperatorFactoryBean.afterPropertiesSet();
+            return jobOperatorFactoryBean.getObject();
+        } catch (BatchConfigurationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new BatchConfigurationException(
+                "Unable to configure the customized job operator", e);
+        }
+    }
+
+    // omitted
+
+}
+----
+
+【変更後】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+// 追加（ここから）
+import org.springframework.batch.core.configuration.JobRegistry;
+import org.springframework.batch.core.explore.JobExplorer;
+import org.springframework.batch.core.launch.JobLauncher;
+// 追加（ここまで）
+
+// omitted
+
+@Configuration
+public class TerasolunaBatchConfiguration extends DefaultBatchConfiguration {
+
+// omitted
+
+    @Override
+    @Bean
+    public JobOperator jobOperator(JobRepository jobRepository, JobExplorer jobExplorer, JobRegistry jobRegistry, JobLauncher jobLauncher) throws BatchConfigurationException {  // 引数追加 
+        JobOperatorFactoryBean jobOperatorFactoryBean = new JobOperatorFactoryBean();
+        jobOperatorFactoryBean.setTransactionManager(this.getTransactionManager());  // this.を追加
+        jobOperatorFactoryBean.setJobRepository(jobRepository);  // メソッドから引数に変更
+        jobOperatorFactoryBean.setJobExplorer(jobExplorer);  // メソッドから引数に変更
+        jobOperatorFactoryBean.setJobRegistry(jobRegistry);  // メソッドから引数に変更
+        jobOperatorFactoryBean.setJobLauncher(jobLauncher);  // メソッドから引数に変更
+        JobParametersConverterImpl jobParametersConverter = new JobParametersConverterImpl(
+            getDataSource());
+        jobOperatorFactoryBean.setJobParametersConverter(
+            jobParametersConverter);
+        try {
+            jobParametersConverter.afterPropertiesSet();
+            jobOperatorFactoryBean.afterPropertiesSet();
+            return jobOperatorFactoryBean.getObject();
+        } catch (BatchConfigurationException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new BatchConfigurationException(
+                "Unable to configure the customized job operator", e);
+        }
+    }
+
+    // omitted
+
+}
+----
+
+=== Oracle Database のスキーマファイル名の変更
+
+``Oracle Database`` のスキーマファイル名からバージョン表記を削除したので、それに合わせて修正してください。
+
+*[手順の必要なケース]*
+
+``Oracle Database``を使用している場合、この対応は必須です。
+
+*[変更方法]*
+
+``Oracle Database`` のスキーマファイル名からバージョン表記を削除してください。
+
+【変更前】
+[source, text]
+.batch-application.properties
+----
+async-batch-daemon.schema.script=classpath:org/terasoluna/batch/async/db/schema-oracle12c.sql
+----
+
+【変更後】
+[source, text]
+.batch-application.properties
+----
+async-batch-daemon.schema.script=classpath:org/terasoluna/batch/async/db/schema-oracle.sql
+----
+
+=== Aparhe Commons DBCPのsetMaxWaitMillisの非推奨への対応
+
+``org.aparhe.commons.dbcps.BasicDataSource.setMaxWaitMillis``メソッドが非推奨になりました。 +
+それに伴い ``LaunchContextConfig.java`` を修正します。
+
+*[手順の必要なケース]*  
+
+この対応は推奨です
+
+*[変更方法（JavaConfigの場合）]*
+
+``LaunchContextConfig.java``にある``jobDataSource``と``adminDataSource``に定義されている``BasicDataSource#setMaxWaitMillis()``を``BasicDataSource#setMaxWait()``に変更してください。 +
+以下は``adminDataSource``の定義例です。
+
+【変更前】
+[source, java]
+.LaunchContextConfig.java
+----
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+@PropertySource(value = "classpath:batch-application.properties")
+public class LaunchContextConfig {
+
+// omitted
+
+    @Bean(destroyMethod = "close", name = "adminDataSource")
+    @Profile("!embedded")
+    public BasicDataSource adminDataSource(
+
+    // omitted
+
+        dataSource.setMaxWaitMillis(5000);  // メソッドを変更
+
+    // omitted
+
+    }
+
+// omitted
+
+}
+----
+
+【変更後】
+[source, java]
+.LaunchContextConfig.java
+----
+import java.time.Duration;  // import文を追加
+
+// omitted
+
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+public class LaunchContextConfig {
+
+// omitted
+
+    @Bean(destroyMethod = "close", name = "adminDataSource")
+    @Profile("!embedded")
+    public BasicDataSource adminDataSource(
+
+    // omitted
+
+        dataSource.setMaxWait(Duration.ofMillis(5000L));  // メソッドを変更
+
+    // omitted
+
+    }
+
+// omitted
+
+}
+----
+
+*[変更方法（XMLConfigの場合）]*
+
+``launch-context.xml``の``<bean id="adminDataSource">``と``<bean id="jobDataSource">``に設定している``p:maxWaitMillis="5000"``属性を削除し、代わりに``<property name="maxWait">``要素を使用してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<bean id="adminDataSource" class="org.apache.commons.dbcp2.BasicDataSource"
+      destroy-method="close"
+      p:driverClassName="${admin.jdbc.driver}"
+      p:url="${admin.jdbc.url}"
+      p:username="${admin.jdbc.username}"
+      p:password="${admin.jdbc.password}"
+      p:maxTotal="10"
+      p:minIdle="1"
+      p:maxWaitMillis="5000"  <!-- この行をmaxWait要素に変更 -->
+      p:defaultAutoCommit="false"/>
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<bean id="adminDataSource" class="org.apache.commons.dbcp2.BasicDataSource"
+      destroy-method="close"
+      p:driverClassName="${admin.jdbc.driver}"
+      p:url="${admin.jdbc.url}"
+      p:username="${admin.jdbc.username}"
+      p:password="${admin.jdbc.password}"
+      p:maxTotal="10"
+      p:minIdle="1"
+      p:defaultAutoCommit="false">
+    <property name="maxWait">  <!-- maxWait要素に変更 -->
+        <bean class="java.time.Duration" factory-method="ofMillis">
+            <constructor-arg name="millis" type="long" value="5000" />
+        </bean>
+    </property>
+</bean>
+----
+
+=== JavaConfigにおけるPropertySourceの重複定義を削除
+
+``PropertySource``に関する設定が、計4箇所重複しているため、``LaunchContextConfig.java``の``PropertySourcesPlaceholderConfigurer``に統合します。
+
+*[手順の必要なケース]*
+
+``JavaConfig``を利用する場合、この対応は推奨です。
+
+*[変更方法]*
+
+* ``AsyncBatchDaemonConfig.java``
+** ``@PropertySource``アノテーションを削除してください。
+** ``PropertySourcesPlaceholderConfigurer``のBean定義を削除してください。
+* ``LaunchContextConfig.java``
+** ``@PropertySource``アノテーションを削除してください。
+** ``PropertySourcesPlaceholderConfigurer``のBean定義に、プロパティファイルのパス指定を追加してください。
+
+【変更前】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted
+@Configuration
+@Import(LaunchContextConfig.class)
+@PropertySource(value = "classpath:batch-application.properties")  // アノテーションを削除
+@EnableScheduling
+public class AsyncBatchDaemonConfig {
+
+    // Bean定義を削除（ここから）
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
+    }
+    // Bean定義を削除（ここまで）
+
+// omitted
+----
+
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+@PropertySource(value = "classpath:batch-application.properties")  // アノテーションを削除
+public class LaunchContextConfig {
+
+    // プロパティファイルのパスを追加（ここから）
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
+    }
+    // プロパティファイルのパスを追加（ここまで）
+
+// omitted
+----
+
+【変更後】
+[source, java]
+.AsyncBatchDaemonConfig.java
+----
+// omitted
+
+@Configuration
+@Import(LaunchContextConfig.class)
+@EnableScheduling
+public class AsyncBatchDaemonConfig {
+
+// omitted
+----
+
+[source, java]
+.LaunchContextConfig.java
+----
+// omitted
+
+@Configuration
+@Import(TerasolunaBatchConfiguration.class)
+public class LaunchContextConfig {
+
+    // 引数のpropertiesにプロパティファイルのパスを追加（ここから）
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer 
+    propertySourcesPlaceholderConfigurer(
+            @Value("classpath*:batch-application.properties")   Resource... properties) {
+        PropertySourcesPlaceholderConfigurer bean = new PropertySourcesPlaceholderConfigurer();
+        bean.setLocations(properties);
+        return bean;
+    }
+    // 引数のpropertiesにプロパティファイルのパスを追加（ここまで）
+
+// omitted
+----
+
+=== Spring Batchのバグ（BATCH-2315）解消に伴う対応
+
+https://terasoluna-batch.github.io/guideline/5.6.0.RELEASE/ja/single_index.html#Ch08_FlowControll_HowToExtend_StopConfig[TERASOLUNA Batch Framework for Java (5.x) Development Guideline 5.6.0]ではSpring Batchのバグ (https://github.com/spring-projects/spring-batch/issues/1287[BATCH-2315]) への対処を行っていましたが、バグが解消されたため、``exit-code``を空文字列にする設定が不要となりました。
+
+*[手順の必要なケース]*
+
+``XMLConfig``でシーケンシャルフローを利用する場合、この対応は推奨です。
+
+*[変更方法]*
+
+``exit-code``を空文字列にする設定を削除してください。
+
+【変更前】
+[source, xml]
+.jobStopFlow.xml
+----
+<batch:job id="jobStopFlow" job-repository="jobRepository">
+    <batch:step id="jobStopFlow.step1" parent="stopFlow.parentStep">
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step2"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step2" parent="stopFlow.parentStep">
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step3"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step3" parent="stopFlow.parentStep">
+        <batch:stop on="FORCE_STOP" restart="jobStopFlow.step4"
+                    exit-code=""/>  <!-- 空文字のexit-code属性を削除 -->
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step4"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step4" parent="stopFlow.parentStep"/>
+</batch:job>
+----
+
+【変更後】
+[source, xml]
+.jobStopFlow.xml
+----
+<batch:job id="jobStopFlow" job-repository="jobRepository">
+    <batch:step id="jobStopFlow.step1" parent="stopFlow.parentStep">
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step2"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step2" parent="stopFlow.parentStep">
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step3"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step3" parent="stopFlow.parentStep">
+        <batch:stop on="FORCE_STOP" restart="jobStopFlow.step4"/>  <!-- 空文字のexit-code属性を削除 -->
+        <!-- omitted -->
+        <batch:next on="*" to="jobStopFlow.step4"/>
+    </batch:step>
+    <batch:step id="jobStopFlow.step4" parent="stopFlow.parentStep"/>
+</batch:job>
+----
+
+[[ojdbcドライバ更新]]
+=== Oracle JDBCドライバのartifactIdを更新
+
+link:https://www.oracle.com/database/technologies/faq-jdbc.html[Oracle公式のFAQ(What are the Oracle JDBC releases Vs JDK versions?)]に記載されているOracle DatabaseとJDKの対応表に従い、TERASOLUNAが使用するojdbcをojdbc11からojdbc17に変更しました。 +
+
+*[手順の必要なケース]*
+
+本手順は任意です。 +
+Oracle Databaseを使用している場合は、使用するJDKバージョンとデータベースのバージョンに合わせ、適切に設定してください。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``に記載している``ojdbc``の設定を変更してください。 +
+以下のソースコード例は、 https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#570release-2025-03-31[Tested Environment]で掲載している動作検証済み環境のバージョンに合わせた例です。 +
+使用するJDKバージョンとデータベースのバージョンに合わせ、適切に設定してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+
+    <!-- omitted -->
+
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+
+<!-- omitted -->
+
+<profiles>
+
+    <!-- omitted -->
+
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc11</jdbc.driver.artifactId>
+
+            <!-- omitted -->
+
+        </properties>
+    </profile>
+</profiles>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+
+    <!-- omitted -->
+
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+
+<!-- omitted -->
+
+<profiles>
+
+    <!-- omitted -->
+
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc17</jdbc.driver.artifactId>  <!-- 必要に応じたartifactIdに更新 -->
+
+            <!-- omitted -->
+
+        </properties>
+    </profile>
+</profiles>
+----
+
+== ビルド環境再利用時の注意点
+
+依存関係を含むライブラリが配置されるlibディレクトリに、旧バージョンのjarを残しておかないように削除してください。 +
+（誤った依存関係になったり、不要になったjarを移行後に残すことを防ぐため）
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのトップディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.libディレクトリの削除(Windows)
+----
+$ del /s /q lib/*
+----
+
+[source,console]
+.libディレクトリの削除(Bash)
+----
+$ rm -r ./lib/*
+----
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <カレントディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <カレントディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。

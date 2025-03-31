@@ -1,0 +1,700 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 4
+
+= 5.4.3から5.4.4への移行ガイド
+
+== 5.4.4の主な変更点
+
+5.4.4での主な変更点は以下のとおりです。
+
+* terasoluna-dependenciesに対応
+* Spring Frameworkのバージョンを``5.3.31``から``5.3.39``へバージョンアップ
+
+=== terasoluna-dependenciesに対応
+TERASOLUNA Batch Framework 5.4.4から依存ライブラリのバージョン管理に https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]を利用するようになりました。
+
+=== 依存ライブラリのバージョンアップ
+TERASOLUNA Batch Framework 5.4.4では、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies] ``1.0.0.RELEASE``を利用します。
+
+この移行に伴い、Spring Frameworkのバージョンは``5.3.39``へバージョンアップされます。
+
+加えて、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|terasoluna-batch
+|5.4.3.RELEASE
+|*5.4.4.RELEASE*
+
+|spring-aop
+|5.3.31
+|*5.3.39*
+
+|spring-beans
+|5.3.31
+|*5.3.39*
+
+|spring-context
+|5.3.31
+|*5.3.39*
+
+|spring-expression
+|5.3.31
+|*5.3.39*
+
+|spring-core
+|5.3.31
+|*5.3.39*
+
+|spring-tx
+|5.3.31
+|*5.3.39*
+
+|spring-jdbc
+|5.3.31
+|*5.3.39*
+
+|spring-oxm
+|5.3.31
+|*5.3.39*
+
+|spring-webmvc
+|5.3.31
+|*5.3.39*
+
+|mybatis
+|3.5.15
+|*3.5.17*
+
+|jcl-over-slf4j
+|1.7.36
+|*2.0.16*
+
+|slf4j-api
+|2.0.12
+|*2.0.16*
+
+|commons-dbcp2
+|2.9.0
+|*2.12.0*
+
+|h2
+|2.1.214
+|*2.2.224*
+
+|postgresql
+|42.7.1
+|*42.7.4*
+
+|jackson-databind
+|2.13.4.2
+|*2.13.5*
+
+|jaxb-core
+|2.3.0.1
+|*-*
+
+|jaxb-impl
+|2.3.9
+|*-*
+
+|jaxb-runtime
+|-
+|*2.3.9*
+|===
+
+== TERASOLUNA Batch Framework 5.4.3から5.4.4への移行方法
+
+移行方法は、以下のとおりです。
+
+2.1. ブランクプロジェクトのpomの修正 の手順は最初に実施してください。 +
+それ以外の移行方法は、順不同で実施できます。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="75,15", options="header"]
+|===
+|移行内容
+|必要性
+
+|terasoluna-dependenciesの導入
+|*必須*
+
+|依存ライブラリの更新
+|*必須*
+
+|JAXBのライブラリの更新
+|*条件付き必須*
+
+|JDK21のプロファイルを追加
+|*条件付き必須*
+
+|Oracle Database のスキーマファイル名の変更
+|*条件付き必須*
+
+|Oracle JDBCドライバのartifactIdを更新
+|*任意*
+
+|===
+
+
+=== ``terasoluna-dependencies``の導入
+
+5.4.4から依存ライブラリのバージョン管理に https://mvnrepository.com/artifact/org.terasoluna.bom/terasoluna-dependencies[terasoluna-dependencies] を利用するようになりました。
+それに伴い、``pom.xml``内のTERASOLUNA Batch Frameworkの依存ライブラリのバージョンを指定している記述を削除し、``org.terasoluna.bom.terasoluna-dependencies``を利用するように記述を変更します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+ここでの変更は、以下の順で記載します。
+
+<<不要なバージョン指定の削除,2.1.1. 不要なバージョン指定の削除>> +
+<<不要なプロパティ定義の削除,2.1.2. 不要なプロパティ定義の削除と``terasoluna.gfw.bom.version``の追加>> +
+<<不要なdependencyManagementの削除,2.1.3. 不要な``dependencyManagement``の削除と``org.terasoluna.bom.terasoluna-dependencies``の追加>> +
+
+[[不要なバージョン指定の削除]]
+==== 不要なバージョン指定の削除
+プロジェクトの``pom.xml``を更新します。 +
+https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]の定義を使ってバージョンを解決する場合は、各プロジェクトからバージョン定義を削除する必要があります。 +
+5.4.4のガイドライン等で紹介しているライブラリや、5.4.4のブランクプロジェクトで定義していたライブラリを以下に示し、これらについて https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]に定義されているバージョンでライブラリを利用するか、判断してください。 
+
+[cols="30,30,50", options="header"]
+|===
+|groupId
+|artifactId
+|備考
+
+|org.springframework.boot
+|spring-boot-dependencies
+|
+
+|org.postgresql
+|postgresql
+|https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]のバージョン定義は、 https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#544release-2025-03-31[Tested Environment]に合わせて定義しています。必要に応じてバージョン等は変更ください。
+
+|com.oracle.database.jdbc
+|ojdbc8
+|https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]のバージョン定義は、 https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#544release-2025-03-31[Tested Environment]に合わせて定義しています。必要に応じてバージョン等は変更ください。 +
+なお、利用するライブラリやバージョンの決定の際には、後続の<<Oracle JDBCドライバのartifactIdを更新>>も参照ください。
+
+|org.slf4j
+|slf4j-api
+|
+
+|ch.qos.logback
+|logback-core
+|
+
+|ch.qos.logback
+|logback-classic
+|
+
+|com.sun.xml.bind
+|jaxb-core
+|ライブラリの変更があります。後続の<<JAXBのライブラリの更新>>を参照ください。
+
+|com.sun.xml.bind
+|jaxb-impl
+|ライブラリの変更があります。後続の<<JAXBのライブラリの更新>>を参照ください。
+|===
+
+https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]に定義されているバージョンを利用する場合は、プロジェクト側で定義している``pom.xml``からバージョン定義を削除し、利用せずプロジェクト固有で定義したものは削除しないよう注意してください。
+
+[[不要なプロパティ定義の削除]]
+==== 不要なプロパティ定義の削除と``terasoluna.gfw.bom.version``の追加
+
+``<properties>``要素に、``<terasoluna.gfw.bom.version>``を追加し、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/1.0.0.RELEASE/pom.xml[terasoluna-dependencies]で定義しているライブラリのバージョンの記述を削除します。 +
+以下に示すのは、5.4.3から5.4.4のブランクプロジェクトの移行例です。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+
+    <org.springframework.boot.version>2.7.18</org.springframework.boot.version>  <!-- この行を削除 -->
+    <terasoluna-batch.version>5.4.3.RELEASE</terasoluna-batch.version>  <!-- バージョンの更新 -->
+    <postgresql.version>42.7.1</postgresql.version>  <!-- この行を削除 -->
+
+    <!-- omitted -->
+
+    <!-- == slf4j-api == -->
+    <slf4j-api.version>2.0.12</slf4j-api.version>  <!-- この行を削除 -->
+
+    <!-- == logback == -->
+    <logback-core.version>1.3.14</logback-core.version>  <!-- この行を削除 -->
+    <logback-classic.version>1.3.14</logback-classic.version>  <!-- この行を削除 -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+
+    <terasoluna-batch.version>5.4.4.RELEASE</terasoluna-batch.version>  <!-- バージョンの更新 -->
+    <terasoluna.gfw.bom.version>1.0.0.RELEASE</terasoluna.gfw.bom.version>  <!-- この行を追加 -->
+
+    <!-- omitted -->
+</properties>
+----
+
+[[不要なdependencyManagementの削除]]
+==== 不要なdependencyManagementの削除と``org.terasoluna.bom.terasoluna-dependencies``の追加
+
+``<dependencyManagement>``要素に、``org.terasoluna.bom.terasoluna-dependencies``を追加し、``terasoluna-dependencies``で定義しているライブラリの記述を削除します。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencyManagement>
+    <dependencies>
+        <!-- 削除(ここから) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>${org.springframework.boot.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- 削除(ここまで) -->
+
+        <dependency>
+            <groupId>org.terasoluna.batch</groupId>
+            <artifactId>terasoluna-batch</artifactId>
+            <version>${terasoluna-batch.version}</version>
+        </dependency>
+
+        <!-- 削除(ここから) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+
+        <!-- == Begin slf4j-api == -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-api.version}</version>
+        </dependency>
+        <!-- == End slf4j-api == -->
+
+        <!-- == Begin logback == -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+            <version>${logback-core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback-classic.version}</version>
+        </dependency>
+        <!-- == End logback == -->
+        <!-- 削除(ここまで) -->
+
+    </dependencies>
+</dependencyManagement>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.terasoluna.batch</groupId>
+            <artifactId>terasoluna-batch</artifactId>
+            <version>${terasoluna-batch.version}</version>
+        </dependency>
+
+        <!-- 追加(ここから) -->
+        <dependency>
+            <groupId>org.terasoluna.bom</groupId>
+            <artifactId>terasoluna-dependencies</artifactId>
+            <version>${terasoluna.gfw.bom.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- 追加(ここまで) -->
+
+    </dependencies>
+</dependencyManagement>
+----
+
+=== JAXBのライブラリの更新
+
+link:https://terasoluna-batch.github.io/guideline/5.4.4.RELEASE/ja/single_index.html#Ch05_FileAccess_HowToExtend_Xml_Input[TERASOLUNA Batch 5.x 開発ガイドライン「5.3.3.3.2. 入力」]の「依存ライブラリの追加」に示されているようにJAXBを利用する場合は、使用するライブラリとバージョンを更新してください。 
+
+*[手順の必要なケース]*
+
+JAXBを利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``を更新してください。 +
+``JDK 8``の場合、``JAXB``のライブラリは``JDK 8``に含まれているため、追加の設定は不要です。 +
+``jaxb-core``,``jaxb-impl``のバージョン指定に関しては``<dependencyManagement>``で定義する場合もあるため、必要に応じて読み替えてください。 +
+また、以下は``JDK 11``の場合の設定例を示しているので、利用するJDKのバージョンによって読み替えてください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-oxm</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>jakarta.xml.bind</groupId>
+        <artifactId>jakarta.xml.bind-api</artifactId>
+    </dependency>
+
+    <!-- 削除（ここから） -->
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-core</artifactId>
+        <version>${jaxb-core.version}</version>
+        <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <version>${jaxb-impl.version}</version>
+        <scope>runtime</scope>
+    </dependency>
+    <!-- 削除（ここまで） -->
+
+</dependencies>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-oxm</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>jakarta.xml.bind</groupId>
+        <artifactId>jakarta.xml.bind-api</artifactId>
+    </dependency>
+</dependencies>
+
+<profiles>
+  <!-- omitted -->
+
+    <!-- プロファイル定義の追加と利用するライブラリの変更（ここから） -->
+    <profile>
+        <id>jdk11</id>
+        <activation>
+            <jdk>11</jdk>
+        </activation>
+        <dependencies>
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-runtime</artifactId>
+                <scope>runtime</scope>
+            </dependency>
+        </dependencies>
+    </profile>
+    <!-- プロファイル定義の追加と利用するライブラリの変更（ここから） -->
+
+    <!-- omitted -->
+</profiles>
+----
+
+=== JDK21のプロファイルを追加
+TERASOLUNA Batch Framework ``5.4.3``から、``JDK 8``のベースラインを維持しながら``JDK 21``がサポート対象となりましたが、ブランクプロジェクトにはJDK21向けのプロファイルがありませんでした。今回これを追加する対応を行っています。 +
+なお、共通ライブラリは``JDK 8``でビルドしたものをMaven Centralで配布しています。
+
+*[手順の必要なケース]*
+
+``JDK 21``を利用する場合、この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの``pom.xml``に``JDK 21``のプロファイルを追加してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>jdk17</id>
+        <activation>
+            <jdk>17</jdk>
+        </activation>
+        <properties>
+            <java-version>17</java-version>
+        </properties>
+    </profile>
+    <!-- omitted -->
+</profiles>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>jdk17</id>
+        <activation>
+            <jdk>17</jdk>
+        </activation>
+        <properties>
+            <java-version>17</java-version>
+        </properties>
+    </profile>
+
+    <!-- JDK21のプロファイルを追加（ここから） -->
+    <profile>
+        <id>jdk21</id>
+        <activation>
+            <jdk>21</jdk>
+        </activation>
+        <properties>
+            <java-version>21</java-version>
+        </properties>
+    </profile>
+    <!-- JDK21のプロファイルを追加（ここまで） -->
+
+    <!-- omitted -->
+
+</profiles>
+----
+
+=== Oracle Database のスキーマファイル名の変更
+
+``Oracle Database`` のスキーマファイル名からバージョン表記を削除しました。
+
+*[手順の必要なケース]*
+
+``Oracle Database``を使用していた場合、この対応は必須です。
+
+*[変更方法]*
+
+``Oracle Database`` のスキーマファイル名からバージョン表記を削除してください。
+
+【変更前】
+[source, xml]
+.batch-application.properties
+----
+<!-- omitted -->
+spring-batch.schema.script=classpath:schema-oracle10g.sql
+
+async-batch-daemon.schema.script=classpath:org/terasoluna/batch/async/db/schema-oracle12c.sql
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.batch-application.properties
+----
+<!-- omitted -->
+spring-batch.schema.script=classpath:schema-oracle.sql
+
+async-batch-daemon.schema.script=classpath:org/terasoluna/batch/async/db/schema-oracle.sql
+<!-- omitted -->
+----
+
+=== Oracle JDBCドライバのartifactIdを更新
+
+``Oracle JDBC``ドライバを更新してください。
+
+link:https://www.oracle.com/database/technologies/faq-jdbc.html[Oracle公式のFAQ(What are the Oracle JDBC releases Vs JDK versions?)]に記載されているOracle DatabaseとJDKの対応表に従い、利用するojdbcのバージョンを変えています。
+
+*[手順の必要なケース]*
+
+本手順は任意です。 +
+
+以降では、link:https://github.com/terasoluna-batch/terasoluna-batch.github.io/wiki/Tested-Environment#544release-2025-03-31[TERASOLUNA Batch 5.4.4.RELEASEの動作検証環境]に合わせる形での変更方法を示します。 +
+この場合、JDKのバージョンによって修正の内容が2パターンに分かます。使用するJDKバージョンとデータベースのバージョンに合わせ、適切に設定してください。
+
+
+*[変更方法（``JDK 8``,``JDK 11``の場合）]*
+
+プロジェクトのpom.xmlを更新します。 +
+移行例ではプロパティ名で``<groupId>``と``<artifactId>``を指定する書き方をしていますが
+、プロパティ名を利用せず直接``<dependency>``で指定することもできます。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+<!-- omitted -->
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc11</jdbc.driver.artifactId>
+            <!-- omitted -->
+        </properties>
+    </profile>
+</profiles>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+<!-- omitted -->
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc8</jdbc.driver.artifactId>
+            <!-- omitted -->
+        </properties>
+    </profile>
+</profiles>
+----
+
+*[変更方法（``JDK 17``,``JDK 21``）]*
+
+プロジェクトのpom.xmlを更新します。 +
+移行例ではプロパティ名で``<groupId>``と``<artifactId>``を指定する書き方をしていますが
+、プロパティ名を利用せず直接``<dependency>``で指定することもできます。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+<!-- omitted -->
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc11</jdbc.driver.artifactId>
+            <!-- omitted -->
+        </properties>
+    </profile>
+</profiles>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<dependencies>
+    <!-- omitted -->
+    <dependency>
+        <groupId>${jdbc.driver.groupId}</groupId>
+        <artifactId>${jdbc.driver.artifactId}</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+<!-- omitted -->
+<profiles>
+    <!-- omitted -->
+    <profile>
+        <id>oracle23c-local</id>
+        <properties>
+            <jdbc.driver.groupId>com.oracle.database.jdbc</jdbc.driver.groupId>
+            <jdbc.driver.artifactId>ojdbc17</jdbc.driver.artifactId>
+            <!-- omitted -->
+        </properties>
+    </profile>
+</profiles>
+----
+
+== ビルド環境再利用時の注意点
+
+依存関係を含むライブラリが配置されるlibディレクトリに、旧バージョンのjarを残しておかないように削除してください。 +
+（誤った依存関係になったり、不要になったjarを移行後に残すことを防ぐため）
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのトップディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.libディレクトリの削除(Windows)
+----
+$ del /s /q lib/*
+----
+
+[source,console]
+.libディレクトリの削除(Bash)
+----
+$ rm -r ./lib/*
+----
+
+[source,console]
+.ビルド(Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <カレントディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションのJarが生成される
+
+* <カレントディレクトリ>/lib/(依存Jarファイル)
+
+** 依存するJarファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記のJarファイルで既存の依存ライブラリを更新する。
