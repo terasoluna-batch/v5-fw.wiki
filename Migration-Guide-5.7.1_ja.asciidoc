@@ -1,0 +1,693 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 4
+
+:SB: Spring Batch
+:batch5_shortname: TERASOLUNA Batch 5.x
+:batch5_guide: {batch5_shortname} 開発ガイドライン
+:url_batch_guide_from: https://terasoluna-batch.github.io/guideline/5.7.0.RELEASE/ja/single_index.html
+:url_batch_guide_to: https://terasoluna-batch.github.io/guideline/5.7.1.RELEASE/ja/single_index.html
+
+= 5.7.0から5.7.1への移行ガイド
+
+本ドキュメントでは 5.7.0 から 5.7.1 への移行方法を示します。 +
+{batch5_guide}における変更点などは{batch5_guide}の https://terasoluna-batch.github.io/guideline/5.7.1.RELEASE/ja/Ch01_ChangeLog.html[変更履歴] をご確認ください。
+
+== 5.7.1の主な変更点
+
+5.7.1での主な変更点は以下のとおりです。
+
+* terasoluna-dependenciesに対応
+** Spring Boot Dependenciesのバージョンを ``3.4.1`` から ``3.5.9`` へバージョンアップ
+** Spring Frameworkのバージョンを ``6.2.1`` から ``6.2.15`` へバージョンアップ
+** Spring Batchのバージョンを ``5.2.1`` から ``5.2.4`` へバージョンアップ
+
+=== 依存ライブラリのバージョンアップ
+
+{batch5_shortname} Framework 5.7.1 では、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/2.0.1.RELEASE/pom.xml[terasoluna-dependencies] ``2.0.1.RELEASE`` を利用します。
+
+Spring Boot Dependencies のバージョンは ``3.4.1`` から ``3.5.9`` へバージョンアップしています。
+
+この移行に伴い、Spring Framework のバージョンは ``6.2.15``、{SB}のバージョンは ``5.2.4`` へバージョンアップされます。
+本ドキュメントでは、{batch5_guide}上で利用していることについて説明していますが、Spring Boot の https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide[Migration Guide] や{SB}の https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide[Migration Guide] も併せてご確認ください。
+
+加えて、terasoluna-dependencies ``2.0.1.RELEASE`` と Spring Boot Dependencies ``3.5.9`` によって、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|terasoluna-batch
+|5.7.0.RELEASE
+|*5.7.1.RELEASE*
+
+|spring-batch-core
+|5.2.1
+|*5.2.4*
+
+|spring-batch-infrastructure
+|5.2.1
+|*5.2.4*
+
+|spring-aop
+|6.2.1
+|*6.2.15*
+
+|spring-beans
+|6.2.1
+|*6.2.15*
+
+|spring-context
+|6.2.1
+|*6.2.15*
+
+|spring-expression
+|6.2.1
+|*6.2.15*
+
+|spring-core
+|6.2.1
+|*6.2.15*
+
+|spring-tx
+|6.2.1
+|*6.2.15*
+
+|spring-jdbc
+|6.2.1
+|*6.2.15*
+
+|spring-oxm
+|6.2.1
+|*6.2.15*
+
+|spring-retry
+|2.0.11
+|*2.0.12*
+
+|spring-webmvc
+|6.2.1
+|*6.2.15*
+
+|mybatis
+|3.5.17
+|*3.5.19*
+
+|mybatis-spring
+|3.0.4
+|*3.0.5*
+
+|jakarta.inject-api
+|2.0.1
+|*2.0.1*
+
+|logback-classic
+|1.5.12
+|*1.5.22*
+
+|jcl-over-slf4j
+|2.0.16
+|*-*
+
+|slf4j-api
+|2.0.16
+|*2.0.17*
+
+|jakarta.validation-api
+|3.0.2
+|*3.0.2*
+
+|hibernate-validator
+|8.0.2.Final
+|*8.0.3.Final*
+
+|commons-dbcp2
+|2.12.0
+|*2.13.0*
+
+|tomcat-embed-el
+|10.1.34
+|*10.1.50*
+
+|h2
+|2.3.232
+|*2.3.232*
+
+|postgresql
+|42.7.4
+|*42.7.9*
+
+|jackson-databind
+|2.18.2
+|*2.19.4*
+
+|jakarta.xml.bind-api
+|4.0.2
+|*4.0.4*
+
+|jaxb-impl
+|4.0.5
+|*4.0.6*
+|===
+
+※ ``-``は利用していないライブラリを示します。
+
+== TERASOLUNA Batch Framework 5.7.0から5.7.1への移行方法
+
+移行方法は、以下のとおりです。 
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="75,15", options="header"]
+|===
+|移行内容
+|必要性
+
+|主要依存ライブラリを更新
+|*必須*
+
+|setLobHandler / getLobHandlerの削除
+|*必須(JavaConfigのみ)*
+
+|制御文字の出力抑止に対応したログフォーマットへの対応
+|*必須*
+
+|SLF4Jを優先して使用するためのLogFactory明示設定について
+|*必須*
+
+|日時情報を扱う処理にJSR-310を利用するための対応
+|*推奨*
+
+|MultiResourceItemWriterのitemCountLimitPerResourceがchunkSize/commit-intervalの影響を受けなくなったことによる対応
+|*任意*
+
+|StepExecutionのgetSummary()の出力仕様変更対応
+|*任意*
+|===
+
+=== 主要依存ライブラリを更新
+
+{batch5_shortname}の共通ライブラリと terasoluna-dependencies を更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.7.0.RELEASE
+|*5.7.1.RELEASE*
+
+|terasoluna-dependencies
+|2.0.0.RELEASE
+|*2.0.1.RELEASE*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの ``pom.xml`` を更新してください。
+
+``<properties>`` 要素にある、``<terasoluna-batch.version>`` の内容を ``5.7.0.RELEASE`` から ``5.7.1.RELEASE`` に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.7.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.7.1.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>`` 要素にある、``<terasoluna.gfw.bom.version>`` の内容を ``2.0.0.RELEASE`` から ``2.0.1.RELEASE`` に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna.gfw.bom.version>2.0.0.RELEASE</terasoluna.gfw.bom.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna.gfw.bom.version>2.0.1.RELEASE</terasoluna.gfw.bom.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``pom.xml`` 更新後、<<_ビルド環境再利用時の注意点,ビルド環境再利用時の注意点>>を参考に、ビルド環境を再利用する場合はクリーンアップしてください。
+
+=== setLobHandler / getLobHandlerの削除
+
+``org.springframework.batch.core.repository.support.JobRepositoryFactoryBean#setLobHandler``
+および ``org.springframework.batch.core.configuration.annotation.AbstractBatchConfiguration#getLobHandler`` は {SB} ``5.2.1`` で非推奨となりました。 +
+これにより、``jobRepositoryFactoryBean.setLobHandler(getLobHandler());`` の呼び出しを削除する必要があります。
+
+*[手順の必要なケース]*
+
+``JavaConfig`` を利用する場合、この対応は必須です。
+
+*[変更方法 (JavaConfig の場合)]*
+
+``TerasolunaBatchConfiguration.java`` から ``jobRepositoryFactoryBean.setLobHandler(getLobHandler());`` を削除してください。 +
+``DefaultBatchConfiguration`` 内で適切に処理されるため、``LobHandler`` の明示的な設定は不要です。
+
+【削除対象】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+    @Override
+    @Bean
+    public JobRepository jobRepository() throws BatchConfigurationException {
+    // omitted
+        jobRepositoryFactoryBean.setLobHandler(getLobHandler());                     // この行を削除
+    // omitted
+    }
+
+----
+
+=== 制御文字の出力抑止に対応したログフォーマットへの対応
+
+ログフォーマットを変更することで、制御文字の出力抑止を行ってください。 +
+本手順を行うことで、ログをコンソール (ターミナル) で閲覧 (表示) する際に、ユーザの悪意のある入力等によって、コンソール (ターミナル) が持つ特殊な機能が呼び出されることを防ぐことができるようになります。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``logback.xml`` に設定されているログフォーマット上、外部からの入力値が埋め込まれる可能性がある部分に対し、一部 (水平タブ, CR, LF) を除く制御文字 (C0 制御文字 (ASCII 制御文字) と C1 制御文字 (U+0080～U+009F)) を別の文字 (あるいは文字列) に置換するよう設定してください。 +
+制御文字の置換は、
+
+``%replace(…){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}`` +
+※「…」は、外部からの入力値が埋め込まれる可能性がある部分 (「%msg」等) +
+のような記法で設定できます。 +
+
+``logback.xml`` 内で外部からの入力値が埋め込まれる可能性がある主な部分は、以下の三つです。
+
+* ``%msg``
+* ``%xEx``
+* ``%X{X-Track}``
+
+{batch5_shortname} ブランクプロジェクトのデフォルトでは ``%msg`` と ``%xEx`` が対象となります。 +
+これら以外に外部からの入力値が埋め込まれる可能性がある部分がある場合は、適宜修正してください。
+
+【変更前】
+[source, xml]
+.logback.xml
+----
+    <appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %replace(%msg){'(\r\n|\r|\n)','$1  '}%n%replace(%replace(%xEx){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex</pattern>
+        </encoder>
+    </appender>
+----
+
+【変更後】
+[source, xml]
+.logback.xml
+----
+    <appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern><![CDATA[[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %replace(%replace(%msg){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}){'(\r\n|\r|\n)','$1  '}%n%replace(%replace(%replace(%xEx){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex]]></pattern>
+        </encoder>
+    </appender>
+----
+
+=== SLF4Jを優先して使用するためのLogFactory明示設定について
+
+{batch5_shortname} Framework のブランクプロジェクトでは、アプリケーション全体のログ基盤として ``SLF4J + Logback`` を利用しています。 +
+Spring のログライブラリとして使用される ``Commons Logging`` では、利用可能なログ実装を自動検出するため、環境によっては ``SLF4J`` 以外の実装が誤って選択される可能性があります。 +
+そのため、ブランクプロジェクトの初期構成として、``Slf4jLogFactory`` を明示的に指定し、``SLF4J`` が必ず優先されるように設定を追加します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``Commons Logging`` を利用するライブラリが確実に ``SLF4J`` 経由で ``Logback`` へ出力されるようにするため、 +
+src/main/resources 配下に ``commons-logging.properties`` を新規作成し、以下を追加する。
+
+[source, xml]
+.commons-logging.properties
+----
+org.apache.commons.logging.LogFactory=org.apache.commons.logging.impl.Slf4jLogFactory
+----
+
+=== 日時情報を扱う処理にJSR-310を利用するための対応
+日時を扱う処理は ``SimpleDateFormat`` や ``java.util.Date`` などが使われていますが、
+Java としては古い日時を扱う API より、JSR-310(Date and Time API) を使用することが推奨されています。 +
+
+https://jcp.org/en/jsr/detail?id=310[JSR-310] のページにてどちらも月を表すのにゼロインデックスを使用していることでバグの原因になっていること、
+DateTimeFormat も含めスレッドセーフではないため、マルチスレッド環境で問題を引き起こしていることが説明されています。
+そのため、JSR-310(Date and Time API) を使用するようことを推奨します。
+
+*[手順の必要なケース]*
+
+この対応は推奨です。
+
+*[変更方法]*
+
+ガイドライン上で紹介している範囲で、日時情報を扱う処理を JSR-310 へ移行する例を紹介します。
+
+例 1. +
+DTO クラスなどの日時情報を表すフィールドを、``java.util.Date`` や ``java.sql.Timestamp`` から、JSR-310 のクラス (例: ``java.time.LocalDate`` や ``java.time.LocalDateTime``) へ変更してください。
+
+【変更前】
+[source, java]
+----
+// omitted
+import java.util.Date;
+import java.sql.Timestamp;
+// omitted
+public class Customer {
+    // omitted
+    private Date date;
+    private Timestamp createDate;
+    private Timestamp updateDate;
+    // omitted
+}
+----
+
+変更後
+[source, java]
+----
+// omitted
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+// omitted
+public class Customer {
+    // omitted
+    private LocalDate date;
+    private LocalDateTime createDate;
+    private LocalDateTime updateDate;
+    // omitted
+}
+----
+
+例2. +
+文字列日時情報に変換する処理に ``SimpleDateFormat`` を使用している場合、``DateTimeFormatter`` を使用するように変更してください。
+
+【変更前】
+[source, java]
+----
+// omitted
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+// omitted
+    public UseDateSalesPlanDetail mapFieldSet(FieldSet fieldSet) throws BindException {
+        // omitted
+        DateFormat japaneseFormat = new SimpleDateFormat("yyyy年M月d日");
+        try {
+            item.setDate(japaneseFormat.parse(fieldSet.readString("date")));
+        } catch (ParseException e) {
+            // omitted
+        }
+    }
+// omitted
+----
+
+【変更後】
+[source, java]
+----
+// omitted
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+// omitted
+    public UseDateSalesPlanDetail mapFieldSet(FieldSet fieldSet) throws BindException {
+        // omitted
+        DateTimeFormatter japaneseFormat = DateTimeFormatter.ofPattern("yyyy年M月d日");
+        try {
+            item.setDate(LocalDate.parse(fieldSet.readString("date"), japaneseFormat));
+        } catch (DateTimeParseException e) {
+            // omitted
+        }
+    }
+// omitted
+----
+
+=== MultiResourceItemWriterのitemCountLimitPerResourceがchunkSize/commit-intervalの影響を受けなくなったことによる対応
+
+https://terasoluna-batch.github.io/guideline/5.7.0.RELEASE/ja/single_index.html#Ch05_FileAccess_HowToUse_MultiFile_Output[{batch5_guide}の 5.7.0] で記載されているように、ファイルレコードの出力上限数である ``itemCountLimitPerResource`` で出力件数を制御したい場合は、``chunkSize/commit-interval`` の値を同数または約数にしなければならない制約がなくなりました。
+
+*[手順の必要なケース]*
+
+この対応は任意です。 +
+以下のような仕様変更が起こるので、必要に応じて修正してください。
+
+例： +
+入力データ全部で 10 件あり、``itemCountLimitPerResource=4``, ``commit-interval=5`` の場合 +
+【{batch5_shortname} Framework 5.7.0】
+
+* 1 ファイル目のレコードの出力件数は 5 件になる
+* 2 ファイル目のレコードの出力件数は 5 件になる
+
+【{batch5_shortname} Framework 5.7.1】
+
+* 1 ファイル目のレコードの出力件数は 4 件になる
+* 2 ファイル目のレコードの出力件数は 4 件になる
+* 3 ファイル目のレコードの出力件数は 2 件になる
+
+*[変更方法 (JavaConfig の場合)]*
+
+``chunkSize`` に考慮せず、``MultiResourceItemWriter`` クラスの ``itemCountLimitPerResource`` フィールドに、ファイルへの出力件数の上限を設定してください。
+
+例 1. +
+``itemCountLimitPerResource=4``、``chunkSize=5``, 希望する出力件数の上限が 5 件だったとき、 +
+``itemCountLimitPerResource=5`` に変更 (``chunkSize`` は考慮不要)
+
+【変更前】
+[source, java]
+----
+@Bean
+@StepScope
+public MultiResourceItemWriter<Customer> multiResourceItemWriter(
+        @Value("#{jobParameters['outputDir']}") File outputDir,
+        CustomerListResourceSuffixCreator customerListResourceSuffixCreator,
+        FlatFileItemWriter<Customer> writer) {
+    return new MultiResourceItemWriterBuilder<Customer>()
+            // omitted
+            .itemCountLimitPerResource(4)
+            .build();
+}
+
+@Bean
+public Step step01(JobRepository jobRepository,
+                   @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                   MyBatisCursorItemReader<Customer> reader,
+                   MultiResourceItemWriter<Customer> multiResourceItemWriter) {
+    return new StepBuilder("jobWriteMultipleCsv.step01",
+            jobRepository)
+            .<Customer, Customer> chunk(5, transactionManager)
+            // omitted
+            .build();
+}
+----
+
+【変更後】
+[source, java]
+----
+@Bean
+@StepScope
+public MultiResourceItemWriter<Customer> multiResourceItemWriter(
+        @Value("#{jobParameters['outputDir']}") File outputDir,
+        CustomerListResourceSuffixCreator customerListResourceSuffixCreator,
+        FlatFileItemWriter<Customer> writer) {
+    return new MultiResourceItemWriterBuilder<Customer>()
+            // omitted
+            .itemCountLimitPerResource(5)
+            .build();
+}
+
+@Bean
+public Step step01(JobRepository jobRepository,
+                   @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                   MyBatisCursorItemReader<Customer> reader,
+                   MultiResourceItemWriter<Customer> multiResourceItemWriter) {
+    return new StepBuilder("jobWriteMultipleCsv.step01",
+            jobRepository)
+            .<Customer, Customer> chunk(5, transactionManager)
+            // omitted
+            .build();
+}
+----
+
+*[変更方法 (XMLConfig の場合)]*
+
+``commit-interval`` に考慮せず、``MultiResourceItemWriter`` クラスの ``itemCountLimitPerResource`` フィールドに、ファイルへの出力件数の上限を設定してください。
+
+例 1. +
+``itemCountLimitPerResource=4``、``commit-interval=5``, 希望する出力件数の上限が 5 件だったとき、 +
+``itemCountLimitPerResource=5`` に変更 (``commit-interval`` は考慮不要)
+
+【変更前】
+[source, xml]
+----
+<bean id="multiResourceItemWriter" class="org.springframework.batch.infrastructure.item.file.MultiResourceItemWriter" scope="step">
+      <!-- omitted -->
+      <property name="itemCountLimitPerResource" value="4"/>
+</bean>
+
+<batch:job id="jobWriteMultipleCsv" job-repository="jobRepository">
+    <batch:step id="jobWriteMultipleCsv.step01">
+        <batch:tasklet transaction-manager="jobTransactionManager">
+            <batch:chunk reader="reader"
+                         writer="multiResourceItemWriter" commit-interval="5"/>
+        </batch:tasklet>
+    </batch:step>
+    <!-- omitted -->
+</batch:job>
+----
+
+【変更後】
+[source, xml]
+----
+<bean id="multiResourceItemWriter" class="org.springframework.batch.infrastructure.item.file.MultiResourceItemWriter" scope="step">
+      <!-- omitted -->
+      <property name="itemCountLimitPerResource" value="5"/>
+</bean>
+
+<batch:job id="jobWriteMultipleCsv" job-repository="jobRepository">
+    <batch:step id="jobWriteMultipleCsv.step01">
+        <batch:tasklet transaction-manager="jobTransactionManager">
+            <batch:chunk reader="reader"
+                         writer="multiResourceItemWriter" commit-interval="5"/>
+        </batch:tasklet>
+    </batch:step>
+    <!-- omitted -->
+</batch:job>
+----
+
+=== StepExecutionのgetSummary()の出力仕様変更対応
+
+``StepExecution#getSummary()`` の出力フォーマットにバグがあり、修正されました。
+
+出力フォーマット (バグ修正前)： +
+``name``, ``status``, ``exitStatus``, ``readCount``, ``filterCount``, ``writeCount`` ``readSkipCount``, ``writeSkipCount``, ``processSkipCount``, ``commitCount``, ``rollbackCount``
+
+``writeCount`` と ``readSkipCount`` の間にカンマ (``,``) がありません。
+
+出力フォーマット (バグ修正後)： +
+``name``, ``status``, ``exitStatus``, ``readCount``, ``filterCount``, ``writeCount``, ``readSkipCount``, ``writeSkipCount``, ``processSkipCount``, ``commitCount``, ``rollbackCount``
+
+``writeCount`` と ``readSkipCount`` の間にカンマ (``,``) が追加されました。
+
+*[手順の必要なケース]*
+
+対応が任意となります。 +
+``stepExecution#getSummary()`` を利用している場合、影響有無を確認して対応してください。
+
+*[変更方法]*
+
+``StepExecution#getSummary()`` の出力フォーマットが変更されたことに伴い、出力されるログ文字列を加工している場合は、加工ロジックを修正してください。
+
+== ガイドライン上の軽微な修正
+
+ガイドラインに軽微な修正を行いました。 +
+通常のアプリケーションプロジェクトではこれらの修正は必要ないと思われるため、移行ガイドラインの手順からは外していますが、必要に応じてご参照ください。
+
+=== SpringのMessageSourceにLocaleをnullとして渡した場合のNullPointerExceptionへの対応
+
+メッセージ解決時に Locale として ``null`` を渡した場合、``NullPointerException`` が発生することがありました。 +
+これに対し、``messageSource.getMessage(fieldError, null)`` を ``messageSource.getMessage(fieldError, Locale.getDefault())`` に変更しました。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+``null`` を渡していた箇所を、``Locale.getDefault()`` を渡すように変更してください。
+
+【変更前】
+[source, java]
+----
+messageSource.getMessage(fieldError, null)
+----
+
+【変更後】
+[source, java]
+----
+messageSource.getMessage(fieldError, Locale.getDefault())
+----
+
+== ビルド環境再利用時の注意点
+
+依存関係を含むライブラリが配置される lib ディレクトリに、旧バージョンの jar を残しておかないように削除してください。 +
+(誤った依存関係になったり、不要になった jar を移行後に残すことを防ぐため)
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのトップディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.lib ディレクトリの削除 (Windows)
+----
+$ del /s /q lib/*
+----
+
+[source,console]
+.lib ディレクトリの削除 (Bash)
+----
+$ rm -r ./lib/*
+----
+
+[source,console]
+.ビルド (Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <カレントディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションの Jar が生成される
+
+* <カレントディレクトリ>/lib/(依存 Jar ファイル)
+
+** 依存する Jar ファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記の Jar ファイルで既存の依存ライブラリを更新する。

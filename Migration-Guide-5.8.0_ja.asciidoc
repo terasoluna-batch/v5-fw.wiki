@@ -1,0 +1,2763 @@
+:toc:
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 4
+
+:SB: Spring Batch
+:batch5_shortname: TERASOLUNA Batch 5.x
+:batch5_guide: {batch5_shortname} 開発ガイドライン
+:url_batch_guide_from: https://terasoluna-batch.github.io/guideline/5.7.0.RELEASE/ja/single_index.html
+:url_batch_guide_to: https://terasoluna-batch.github.io/guideline/5.8.0.RELEASE/ja/single_index.html
+
+= 5.7.0から5.8.0への移行ガイド
+
+本ドキュメントでは 5.7.0 から 5.8.0 への移行方法を示します。 +
+{batch5_guide}における変更点などは{batch5_guide}の https://terasoluna-batch.github.io/guideline/5.8.0.RELEASE/ja/Ch01_ChangeLog.html[変更履歴] をご確認ください。
+
+== 5.8.0の主な変更点
+
+5.8.0 での主な変更点は以下のとおりです。
+
+* terasoluna-dependencies のバージョンを ``2.0.0`` から ``3.0.0`` へバージョンアップ
+** Spring Boot Dependencies のバージョンを ``3.4.1`` から ``4.0.2`` へバージョンアップ
+** Spring Framework のバージョンを ``6.2.1`` から ``7.0.3`` へバージョンアップ
+** {SB}のバージョンを ``5.2.1`` から ``6.0.2`` へバージョンアップ
+* JobRepositoryへの変更
+* XMLConfig の非推奨化
+
+=== 依存ライブラリのバージョンアップ
+
+{batch5_shortname} Framework 5.8.0 では、 https://github.com/terasolunaorg/terasoluna-dependencies/blob/3.0.0.RELEASE/pom.xml[terasoluna-dependencies] ``3.0.0.RELEASE`` を利用します。
+
+Spring Boot Dependencies のバージョンは ``3.4.1`` から ``4.0.2`` へバージョンアップしています。
+
+この移行に伴い、Spring Framework のバージョンは ``7.0.3``、{SB}のバージョンは ``6.0.2`` へバージョンアップされます。
+
+本ドキュメントでは、{batch5_guide}上で利用していることについて説明していますが、Spring Boot の https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide[Migration Guide] や{SB}の https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide[Migration Guide] も併せてご確認ください。
+
+加えて、terasoluna-dependencies ``3.0.0.RELEASE`` と Spring Boot Dependencies ``4.0.2`` によって、以下の依存ライブラリのバージョンが更新されます。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|更新前バージョン
+|更新後バージョン
+
+|terasoluna-batch
+|5.7.0.RELEASE
+|*5.8.0.RELEASE*
+
+|spring-batch-core
+|5.2.1
+|*6.0.2*
+
+|spring-batch-infrastructure
+|5.2.1
+|*6.0.2*
+
+|spring-aop
+|6.2.1
+|*7.0.3*
+
+|spring-beans
+|6.2.1
+|*7.0.3*
+
+|spring-context
+|6.2.1
+|*7.0.3*
+
+|spring-expression
+|6.2.1
+|*7.0.3*
+
+|spring-core
+|6.2.1
+|*7.0.3*
+
+|spring-tx
+|6.2.1
+|*7.0.3*
+
+|spring-jdbc
+|6.2.1
+|*7.0.3*
+
+|spring-oxm
+|6.2.1
+|*7.0.3*
+
+|spring-retry
+|2.0.11
+|*2.0.12*
+
+|spring-webmvc
+|6.2.1
+|*7.0.3*
+
+|mybatis
+|3.5.17
+|*3.5.19*
+
+|mybatis-spring
+|3.0.4
+|*4.0.0*
+
+|jakarta.inject-api
+|2.0.1
+|*2.0.1*
+
+|logback-classic
+|1.5.12
+|*1.5.25*
+
+|jcl-over-slf4j
+|2.0.16
+|*-*
+
+|slf4j-api
+|2.0.16
+|*2.0.17*
+
+|jakarta.validation-api
+|3.0.2
+|*3.1.1*
+
+|hibernate-validator
+|8.0.2.Final
+|*9.1.0.Final*
+
+|commons-dbcp2
+|2.12.0
+|*2.13.0*
+
+|tomcat-embed-el
+|10.1.34
+|*11.0.15*
+
+|h2
+|2.3.232
+|*2.4.240*
+
+|postgresql
+|42.7.4
+|*42.7.9*
+
+|jackson-databind(com.fasterxml.jackson.core)
+|2.18.2
+|*2.20.2*
+
+|jackson-databind(tools.jackson.core)
+|-
+|*3.0.4*
+
+|jakarta.xml.bind-api
+|4.0.2
+|*4.0.4*
+
+|jaxb-impl
+|4.0.5
+|*4.0.6*
+|===
+
+※ ``-`` は利用していないライブラリを示します。
+
+=== JobRepositoryへの変更
+
+{SB} 6.0.2 では ``JobRepository`` へ以下の二点が変更されました。
+
+* ``JobRepository`` のデータベースシーケンス名が ``BATCH_JOB_SEQ`` から ``BATCH_JOB_INSTANCE_SEQ`` に変更
+* ``JobRepository`` に保存される ``ExecutionContext`` のキー名の接頭辞が、クラス名の短縮名から Bean 名に変更
+
+このため、``JobRepository`` を再作成するなどの対応が必要です。 +
+<<JobRepositoryへの対応,JobRepositoryへの対応>>を参考に対応してください。
+
+=== JavaConfigの推奨
+
+{SB} 6.0.0 から、``XMLConfig`` で使用する{SB}のスキーマが非推奨になりました。 +
+そのため、``XMLConfig`` を使用している場合は、``JavaConfig`` へ移行することを推奨します。
+
+移行を行う場合は、<<JavaConfigへの移行対応,JavaConfig への移行対応>>を参考に最初に実施することを推奨します。
+
+== 非推奨APIの利用について
+
+{batch5_shortname} Framework では、以下の API を非推奨のまま利用します。 +
+{SB}の移行ガイドを参考にする場合は、この点にご留意ください。 +
+非推奨 API を利用する理由は{batch5_guide}に記載されているため、そちらをご確認ください。
+
+[cols="20,30", options="header"]
+|===
+|非推奨 API
+|{batch5_guide}上の記載場所
+
+|CommandLineJobRunner
+|{url_batch_guide_to}#Ch02_SpringBatchArch_Overview_HelloWorld_DeprecatedCommandLineJobRunner[非推奨である CommandLineJobRunner を利用する理由]
+
+|SimpleStepBuilder
+|{url_batch_guide_to}#Ch03_CreateProject_CreateJob_DeprecatedSimpleStepBuilder[非推奨であるSimpleStepBuilderを利用する理由]
+
+|StepBuilder#chunk(int chunkSize, PlatformTransactionManager transactionManager)
+|{url_batch_guide_to}#Ch04_Listener_HowToUse_Impl_WithAnnotation[ChunkListener に対応したアノテーションを付与して実装した場合の注意]
+
+|MappingJackson2HttpMessageConverter
+|{url_batch_guide_to}#Ch04_AsyncJobWithWeb_caution_HttpMessageConverter[使用する HttpMessageConverter について]
+
+|AutomaticJobRegistrar , +
+ApplicationContextFactory , +
+DefaultJobLoader
+|{url_batch_guide_to}#Ch04_AsyncJobWithDB_Arch_Components_AppCtx_Deprecated[非同期実行において非推奨 API を利用する理由]
+
+|JobOperator#start(String jobName, Properties parameters) , +
+JobInstanceAlreadyExistsException
+|{url_batch_guide_to}#Ch04_AsyncJobWithWeb_HowToUse_WebApp_Controller[非推奨である JobOperator#start(String jobName, Properties parameters) を利用する理由]
+
+|JobOperatorFactoryBean#setJobParametersConverter()
+|{url_batch_guide_to}#Ch03_CreateProject_Appendix_TerasolunaBatchConfiguration_DeprecatedJobParametersConverter[非推奨である JobOperatorFactoryBean#setJobParametersConverter() を利用する理由]
+|===
+
+== {batch5_shortname} Framework 5.7.0から5.8.0への移行方法
+
+移行方法は、以下のとおりです。
+
+[NOTE]
+.必要性の凡例
+====
+*必須* : 手順の適用は必須 +
+*条件付き必須* : 手順の適用は条件付きで必須 +
+*推奨* : 手順の適用を推奨 (必要に応じて手順の適用を実施) +
+*任意* : 対応しない場合であっても動作には影響を与えない、任意の手順です。
+====
+
+[cols="75,15", options="header"]
+|===
+|移行内容
+|必要性
+
+|主要依存ライブラリを更新
+|*必須*
+
+|JobRepositoryへの対応
+|*必須*
+
+|{SB} 6に伴うクラス名・パッケージ名変更への対応
+|*必須*
+
+|TerasolunaBatchConfigurationへの対応
+|*必須(JavaConfigのみ)*
+
+|TaskExecutorに@Qualifierの指定を追加
+|*必須(JavaConfigのみ)*
+
+|JobExplorerの非推奨への対応
+|*必須*
+
+|JobLauncherの非推奨への対応
+|*必須*
+
+|制御文字の出力抑止に対応したログフォーマットへの対応
+|*必須*
+
+|SLF4Jを優先して使用するためのLogFactory明示設定について
+|*必須*
+
+|SimpleJobOperatorの非推奨への対応
+|*必須(XMLConfigのみ)*
+
+|JobRegistrySmartInitializingSingletonの削除
+|*必須(XMLConfigのみ)*
+
+|ChunkListenerのアノテーションを付与したメソッドの対応
+|*条件付き必須*
+
+|JobOperator.stop(long executionId) / restart(long executionId)の非推奨への対応
+|*条件付き必須*
+
+|Jackson2とJackson3への対応
+|*条件付き必須*
+
+|例外クラスの名前が変更されたことによる対応
+|*条件付き必須*
+
+|JobParameters.getParameters()からJobParameters.parameters()に変わったことに伴う対応
+|*条件付き必須*
+
+|ItemReader、ItemWriterの実装クラスの一部にコンストラクタの引数が追加されたことに伴う対応
+|*条件付き必須*
+
+|JavaConfigへの移行対応
+|*推奨*
+
+|JobBuilderの名前未指定コンストラクタの追加対応
+|*推奨*
+
+|日時情報を扱う処理にJSR-310を利用するための対応
+|*推奨*
+
+|{SB}の一部コア機能のログレベルの変更への対応
+|*推奨*
+
+|MultiResourceItemWriterのitemCountLimitPerResourceがchunkSize/commit-intervalの影響を受けなくなったことによる対応
+|*任意*
+
+|StepExecutionのgetSummary()の出力仕様変更対応
+|*任意*
+|===
+
+=== 主要依存ライブラリを更新
+
+{batch5_shortname}の共通ライブラリと terasoluna-dependencies を更新してください。
+
+[cols="20,30,30", options="header"]
+|===
+|ライブラリ名
+|変更前のバージョン
+|変更後のバージョン
+
+|TERASOLUNA Batch Framework for Java Library
+|5.7.0.RELEASE
+|*5.8.0.RELEASE*
+
+|terasoluna-dependencies
+|2.0.0.RELEASE
+|*3.0.0.RELEASE*
+|===
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+プロジェクトの ``pom.xml`` を更新してください。
+
+``<properties>`` 要素にある、``<terasoluna-batch.version>`` の内容を ``5.7.0.RELEASE`` から ``5.8.0.RELEASE`` に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.7.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna-batch.version>5.8.0.RELEASE</terasoluna-batch.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``<properties>`` 要素にある、``<terasoluna.gfw.bom.version>`` の内容を ``2.0.0.RELEASE`` から ``3.0.0.RELEASE`` に変更してください。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna.gfw.bom.version>2.0.0.RELEASE</terasoluna.gfw.bom.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<properties>
+    <!-- omitted -->
+    <!-- dependency version -->
+    <terasoluna.gfw.bom.version>3.0.0.RELEASE</terasoluna.gfw.bom.version> <!-- ### Need to edit ### -->
+    <!-- omitted -->
+</properties>
+----
+
+``pom.xml`` 更新後、<<_ビルド環境再利用時の注意点,ビルド環境再利用時の注意点>>を参考に、ビルド環境を再利用する場合はクリーンアップしてください。
+
+=== JobRepositoryへの対応
+
+{SB} 6.0.2 では ``JobRepository`` へ以下の二点が変更されました。
+
+* ``JobRepository`` のデータベースシーケンス名が ``BATCH_JOB_SEQ`` から ``BATCH_JOB_INSTANCE_SEQ`` に変更
+* ``JobRepository`` に保存される ``ExecutionContext`` のキー名の接頭辞が、クラス名の短縮名から Bean 名に変更
+
+このため、``JobRepository`` を再作成するなどの対応が必要です。 +
+この変更により互換性がなくなりジョブの再実行ができないため、対応前に全てのジョブが実行済みであることを確認し、必ずデータベースのバックアップを取得してください。
+
+==== JobRepositoryの再作成
+
+``JobRepository`` への変更に対応するため、``JobRepository`` が管理するテーブルのデータを削除し、再作成する必要があります。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+以下の二点を確認してから、``JobRepository`` が管理するテーブルのデータを削除し、再作成してください。
+
+* 削除前に必ずデータをバックアップ
+* 実行中のジョブがないことを確認
+
+移行前に利用している{SB}のバージョンに読み替え、以下の SQL を参考に ``JobRepository`` が管理するテーブルのデータを削除してください。
+
+* https://github.com/spring-projects/spring-batch/blob/v5.2.1/spring-batch-core/src/main/resources/org/springframework/batch/core/schema-drop-postgresql.sql[schema-drop-postgresql.sql]
+
+``JobRepository`` が管理するテーブルのデータを削除後に、{batch5_shortname} ブランクプロジェクトを実行時にテーブルのデータが自動的に作成されるため、{batch5_shortname} ブランクプロジェクトを実行してテーブルのデータを作成することもできます。 +
+SQLでテーブルのデータを作成する場合、移行後に利用している{SB}のバージョンに読み替え、以下の SQL を参考にテーブルのデータを作成してください。
+
+* https://github.com/spring-projects/spring-batch/blob/v6.0.2/spring-batch-core/src/main/resources/org/springframework/batch/core/schema-postgresql.sql[schema-postgresql.sql]
+
+==== ExecutionContextへ保存するキー名の変更に伴う対応
+
+{SB} 6.0.2 では ``ItemStreamSupport`` に ``BeanNameAware`` の実装が追加されました。 +
+この変更により、``ItemStreamSupport`` のサブクラスが ``ExecutionContext`` へ保存するキー名の接頭辞が、従来の「クラス名の短縮名」から「Bean 名」に変わります。 +
+そのため、``ExecutionContext`` のキー名を直接参照している箇所がある場合は、変更後の接頭辞 (Bean 名) に合わせて修正してください。
+
+*[手順の必要なケース]*
+
+``ExecutionContext`` のキー名を直接参照している箇所がある場合、この対応は必須です。 +
+以下のように、``ExecutionContext`` の ``getter`` でキー名を直接指定している箇所が該当します。
+
+[source, java]
+----
+long readCount = executionContext.getLong("MyBatisCursorItemReader.read.count");
+----
+
+*[変更方法]*
+
+``ExecutionContext`` のキー名を直接参照している箇所がある場合、この対応は必須です。 +
+以下のように、``ExecutionContext`` の ``getLong()`` などでキー名を直接指定している箇所が該当します。
+
+[source, java]
+.Bean 定義の例 (MyBatisCursorItemReader)
+----
+@Bean
+public MyBatisCursorItemReader<SalesPlanDetail> reader(
+    // omitted.
+----
+
+[source, java]
+.Bean 定義の例 (FlatFileItemWriter)
+----
+@Bean
+@StepScope
+public FlatFileItemWriter<SalesPlanDetail> fileWriter(
+    // omitted.
+----
+
+【変更前】
+
+キー名はクラス名の短縮名を接頭辞としています。
+
+* ``MyBatisCursorItemReader.read.count``
+* ``FlatFileItemWriter.written``
+
+【変更後】
+
+キー名は Bean 名を接頭辞としています。
+
+* ``reader.read.count``
+* ``scopedTarget.fileWriter.written``
+** ``@StepScope`` または ``@JobScope`` が付与されている Bean は、Spring により内部的に ``scopedTarget.<Bean名>`` という名前で管理されるため、接頭辞に ``scopedTarget.`` が追加されます。
+
+=== {SB} 6に伴うクラス名・パッケージ名変更への対応
+
+{SB} 6.0.2 では、パッケージの大幅な移動が行われています。 +
+そのため、移動したクラス/インタフェースの移動前と移動後のパッケージを確認し、`import` 文や参照箇所を修正します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+移動したクラス/インタフェースについて、移動前/移動後の対応表に従い、`import` 文および参照箇所を修正してください。 +
+なお、本対応表は{batch5_shortname} Framework で検知したクラス/インタフェースのみを掲載しています。 +
+移動したクラス/インタフェースの一覧は、link:https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide#moved-apis[{SB} 6.0 の Migration Guide(Moved APIs)] で確認できます。 +
+また、新たに追加されたクラス/インタフェースについては、link:https://docs.spring.io/spring-batch/reference/api/index.html[{SB} 6.0 の公式ドキュメント] などを参照してください。
+
+.{batch5_shortname} Framework で検知したクラス名・パッケージ名変更 対応表
+[%collapsible]
+====
+[cols="50,50", options="header"]
+|===
+|移動前 (旧パッケージ)
+|移動後 (新パッケージ)
+
+|``org.springframework.batch.core.JobParameter``
+|``org.springframework.batch.core.job.parameters.JobParameter``
+
+|``org.springframework.batch.core.JobParameters``
+|``org.springframework.batch.core.job.parameters.JobParameters``
+
+|``org.springframework.batch.core.JobParametersInvalidException``
+|``org.springframework.batch.core.job.parameters.JobParametersInvalidException``
+
+|``org.springframework.batch.core.JobParametersBuilder``
+|``org.springframework.batch.core.job.parameters.JobParametersBuilder``
+
+|``org.springframework.batch.core.JobExecution``
+|``org.springframework.batch.core.job.JobExecution``
+
+|``org.springframework.batch.core.UnexpectedJobExecutionException``
+|``org.springframework.batch.core.job.UnexpectedJobExecutionException``
+
+|``org.springframework.batch.core.explore.JobExplorer``
+|``org.springframework.batch.core.repository.explore.JobExplorer``
+
+|``org.springframework.batch.core.Job``
+|``org.springframework.batch.core.job.Job``
+
+|``org.springframework.batch.core.Step``
+|``org.springframework.batch.core.step.Step``
+
+|``org.springframework.batch.core.StepContribution``
+|``org.springframework.batch.core.step.StepContribution``
+
+|``org.springframework.batch.core.StepExecution``
+|``org.springframework.batch.core.step.StepExecution``
+
+|``org.springframework.batch.core.ChunkListener``
+|``org.springframework.batch.core.listener.ChunkListener``
+
+|``org.springframework.batch.core.StepExecutionListener``
+|``org.springframework.batch.core.listener.StepExecutionListener``
+
+|``org.springframework.batch.core.JobExecutionListener``
+|``org.springframework.batch.core.listener.JobExecutionListener``
+
+|``org.springframework.batch.core.ItemReadListener``
+|``org.springframework.batch.core.listener.ItemReadListener``
+
+|``org.springframework.batch.core.ItemProcessListener``
+|``org.springframework.batch.core.listener.ItemProcessListener``
+
+|``org.springframework.batch.core.SkipListener``
+|``org.springframework.batch.core.listener.SkipListener``
+
+|``org.springframework.batch.core.JobParametersValidator``
+|``org.springframework.batch.core.job.parameters.JobParametersValidator``
+
+|``org.springframework.batch.core.job.DefaultJobParametersValidator``
+|``org.springframework.batch.core.job.parameters.DefaultJobParametersValidator``
+
+|``org.springframework.batch.core.partition.support.Partitioner``
+|``org.springframework.batch.core.partition.Partitioner``
+
+|`org.springframework.batch.item.Chunk`
+|`org.springframework.batch.infrastructure.item.Chunk`
+
+|`org.springframework.batch.item.ExecutionContext`
+|`org.springframework.batch.infrastructure.item.ExecutionContext`
+
+|`org.springframework.batch.item.ItemCountAware`
+|`org.springframework.batch.infrastructure.item.ItemCountAware`
+
+|`org.springframework.batch.item.ItemProcessor`
+|`org.springframework.batch.infrastructure.item.ItemProcessor`
+
+|`org.springframework.batch.item.ItemReader`
+|`org.springframework.batch.infrastructure.item.ItemReader`
+
+|`org.springframework.batch.item.ItemReaderException`
+|`org.springframework.batch.infrastructure.item.ItemReaderException`
+
+|`org.springframework.batch.item.ItemStreamException`
+|`org.springframework.batch.infrastructure.item.ItemStreamException`
+
+|`org.springframework.batch.item.ItemStreamReader`
+|`org.springframework.batch.infrastructure.item.ItemStreamReader`
+
+|`org.springframework.batch.item.ItemStreamWriter`
+|`org.springframework.batch.infrastructure.item.ItemStreamWriter`
+
+|`org.springframework.batch.item.ItemWriter`
+|`org.springframework.batch.infrastructure.item.ItemWriter`
+
+|`org.springframework.batch.item.NonTransientResourceException`
+|`org.springframework.batch.infrastructure.item.NonTransientResourceException`
+
+|`org.springframework.batch.item.ParseException`
+|`org.springframework.batch.infrastructure.item.ParseException`
+
+|`org.springframework.batch.item.UnexpectedInputException`
+|`org.springframework.batch.infrastructure.item.UnexpectedInputException`
+
+|`org.springframework.batch.item.file.FlatFileFooterCallback`
+|`org.springframework.batch.infrastructure.item.file.FlatFileFooterCallback`
+
+|`org.springframework.batch.item.file.FlatFileHeaderCallback`
+|`org.springframework.batch.infrastructure.item.file.FlatFileHeaderCallback`
+
+|`org.springframework.batch.item.file.FlatFileItemReader`
+|`org.springframework.batch.infrastructure.item.file.FlatFileItemReader`
+
+|`org.springframework.batch.item.file.FlatFileItemWriter`
+|`org.springframework.batch.infrastructure.item.file.FlatFileItemWriter`
+
+|`org.springframework.batch.item.file.FlatFileParseException`
+|`org.springframework.batch.infrastructure.item.file.FlatFileParseException`
+
+|`org.springframework.batch.item.file.LineCallbackHandler`
+|`org.springframework.batch.infrastructure.item.file.LineCallbackHandler`
+
+|`org.springframework.batch.item.file.MultiResourceItemReader`
+|`org.springframework.batch.infrastructure.item.file.MultiResourceItemReader`
+
+|`org.springframework.batch.item.file.MultiResourceItemWriter`
+|`org.springframework.batch.infrastructure.item.file.MultiResourceItemWriter`
+
+|`org.springframework.batch.item.file.ResourceSuffixCreator`
+|`org.springframework.batch.infrastructure.item.file.ResourceSuffixCreator`
+
+|`org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder`
+|`org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder`
+
+|`org.springframework.batch.item.file.builder.FlatFileItemWriterBuilder`
+|`org.springframework.batch.infrastructure.item.file.builder.FlatFileItemWriterBuilder`
+
+|`org.springframework.batch.item.file.builder.MultiResourceItemReaderBuilder`
+|`org.springframework.batch.infrastructure.item.file.builder.MultiResourceItemReaderBuilder`
+
+|`org.springframework.batch.item.file.builder.MultiResourceItemWriterBuilder`
+|`org.springframework.batch.infrastructure.item.file.builder.MultiResourceItemWriterBuilder`
+
+|`org.springframework.batch.item.file.mapping.BeanWrapperFieldSetMapper`
+|`org.springframework.batch.infrastructure.item.file.mapping.BeanWrapperFieldSetMapper`
+
+|`org.springframework.batch.item.file.mapping.DefaultLineMapper`
+|`org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper`
+
+|`org.springframework.batch.item.file.mapping.FieldSetMapper`
+|`org.springframework.batch.infrastructure.item.file.mapping.FieldSetMapper`
+
+|`org.springframework.batch.item.file.mapping.PassThroughLineMapper`
+|`org.springframework.batch.infrastructure.item.file.mapping.PassThroughLineMapper`
+
+|`org.springframework.batch.item.file.mapping.PatternMatchingCompositeLineMapper`
+|`org.springframework.batch.infrastructure.item.file.mapping.PatternMatchingCompositeLineMapper`
+
+|`org.springframework.batch.item.file.separator.DefaultRecordSeparatorPolicy`
+|`org.springframework.batch.infrastructure.item.file.separator.DefaultRecordSeparatorPolicy`
+
+|`org.springframework.batch.item.file.transform.BeanWrapperFieldExtractor`
+|`org.springframework.batch.infrastructure.item.file.transform.BeanWrapperFieldExtractor`
+
+|`org.springframework.batch.item.file.transform.DelimitedLineAggregator`
+|`org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator`
+
+|`org.springframework.batch.item.file.transform.DelimitedLineTokenizer`
+|`org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer`
+
+|`org.springframework.batch.item.file.transform.FieldExtractor`
+|`org.springframework.batch.infrastructure.item.file.transform.FieldExtractor`
+
+|`org.springframework.batch.item.file.transform.FieldSet`
+|`org.springframework.batch.infrastructure.item.file.transform.FieldSet`
+
+|`org.springframework.batch.item.file.transform.FixedLengthTokenizer`
+|`org.springframework.batch.infrastructure.item.file.transform.FixedLengthTokenizer`
+
+|`org.springframework.batch.item.file.transform.FlatFileFormatException`
+|`org.springframework.batch.infrastructure.item.file.transform.FlatFileFormatException`
+
+|`org.springframework.batch.item.file.transform.IncorrectLineLengthException`
+|`org.springframework.batch.infrastructure.item.file.transform.IncorrectLineLengthException`
+
+|`org.springframework.batch.item.file.transform.LineTokenizer`
+|`org.springframework.batch.infrastructure.item.file.transform.LineTokenizer`
+
+|`org.springframework.batch.item.file.transform.PassThroughLineAggregator`
+|`org.springframework.batch.infrastructure.item.file.transform.PassThroughLineAggregator`
+
+|`org.springframework.batch.item.file.transform.Range`
+|`org.springframework.batch.infrastructure.item.file.transform.Range`
+
+|`org.springframework.batch.item.support.CompositeItemWriter`
+|`org.springframework.batch.infrastructure.item.support.CompositeItemWriter`
+
+|`org.springframework.batch.item.support.ListItemReader`
+|`org.springframework.batch.infrastructure.item.support.ListItemReader`
+
+|`org.springframework.batch.item.support.SingleItemPeekableItemReader`
+|`org.springframework.batch.infrastructure.item.support.SingleItemPeekableItemReader`
+
+|`org.springframework.batch.item.support.builder.CompositeItemWriterBuilder`
+|`org.springframework.batch.infrastructure.item.support.builder.CompositeItemWriterBuilder`
+
+|`org.springframework.batch.item.support.builder.SingleItemPeekableItemReaderBuilder`
+|`org.springframework.batch.infrastructure.item.support.builder.SingleItemPeekableItemReaderBuilder`
+
+|`org.springframework.batch.item.validator.SpringValidator`
+|`org.springframework.batch.infrastructure.item.validator.SpringValidator`
+
+|`org.springframework.batch.item.validator.ValidationException`
+|`org.springframework.batch.infrastructure.item.validator.ValidationException`
+
+|`org.springframework.batch.item.validator.Validator`
+|`org.springframework.batch.infrastructure.item.validator.Validator`
+
+|`org.springframework.batch.item.xml.StaxEventItemReader`
+|`org.springframework.batch.infrastructure.item.xml.StaxEventItemReader`
+
+|`org.springframework.batch.item.xml.StaxEventItemWriter`
+|`org.springframework.batch.infrastructure.item.xml.StaxEventItemWriter`
+
+|`org.springframework.batch.item.xml.StaxWriterCallback`
+|`org.springframework.batch.infrastructure.item.xml.StaxWriterCallback`
+
+|`org.springframework.batch.item.xml.builder.StaxEventItemReaderBuilder`
+|`org.springframework.batch.infrastructure.item.xml.builder.StaxEventItemReaderBuilder`
+
+|`org.springframework.batch.item.xml.builder.StaxEventItemWriterBuilder`
+|`org.springframework.batch.infrastructure.item.xml.builder.StaxEventItemWriterBuilder`
+
+|`org.springframework.batch.repeat.RepeatStatus`
+|`org.springframework.batch.infrastructure.repeat.RepeatStatus`
+
+|`org.springframework.batch.support.transaction.ResourcelessTransactionManager`
+|`org.springframework.batch.infrastructure.support.transaction.ResourcelessTransactionManager`
+
+|===
+====
+
+=== TerasolunaBatchConfigurationへの対応
+
+{SB} 6.0.2 では、``DefaultBatchConfiguration`` の実装が変更されたことに伴い、``TerasolunaBatchConfiguration`` を変更する必要があります。
+
+以下の全ての内容を行うところで、``TerasolunaBatchConfiguration`` が https://github.com/terasoluna-batch/v5-sample/compare/5.7.0.RELEASE+++...+++5.8.0.RELEASE#diff-d5fe99d7e4791c9bb179da4e51069fe30e0eb74753a65fc2efc84d96ed1bf8dd[このよう] になります。
+
+==== DefaultBatchConfigurationの分割への対応
+
+{SB} 6.0.2 では、``DefaultBatchConfiguration`` がデータストア別に以下の 2 つへ分割されています。 +
+
+* ``JdbcDefaultBatchConfiguration`` : JDBC 用の設定クラス
+* ``MongoDefaultBatchConfiguration`` : MongoDB 用の設定クラス
+
+これに伴い、JDBC を利用する場合は、``TerasolunaBatchConfiguration`` の基底クラスを ``DefaultBatchConfiguration`` から ``JdbcDefaultBatchConfiguration`` へ変更してください。 +
+誤って ``MongoDefaultBatchConfiguration`` は、利用しないように注意してください。
+
+*[手順の必要なケース]*
+
+``JavaConfig`` を利用する場合、この対応は必須です。
+
+*[変更方法]*
+
+``TerasolunaBatchConfiguration`` で ``DefaultBatchConfiguration`` を `import` している箇所を ``JdbcDefaultBatchConfiguration`` へ置換し、設定クラスの基底クラスを ``JdbcDefaultBatchConfiguration`` へ変更してください。
+
+【変更前】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.batch.core.configuration.support.DefaultBatchConfiguration;
+// omitted.
+public class TerasolunaBatchConfiguration extends DefaultBatchConfiguration {
+    // omitted.
+}
+----
+
+【変更後】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.batch.core.configuration.support.JdbcDefaultBatchConfiguration;
+// omitted.
+public class TerasolunaBatchConfiguration extends JdbcDefaultBatchConfiguration {
+    // omitted.
+}
+----
+
+==== JobRepositoryFactoryBeanの非推奨への対応
+
+{SB} 6.0.2 では ``JobRepositoryFactoryBean`` が非推奨です。 +
+``JobRepositoryFactoryBean`` は JDBC ベースの ``JobRepository`` を生成するクラスであるため、``JdbcJobRepositoryFactoryBean`` へ置き換えて対応してください。
+
+*[手順の必要なケース]*
+
+``JavaConfig`` を利用する場合、この対応は必須です。
+
+*[変更方法]*
+
+``JobRepositoryFactoryBean`` を ``JdbcJobRepositoryFactoryBean`` へ置換してください。
+
+【変更前】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.batch.core.repository.support.JobRepositoryFactoryBean;
+// omitted.
+@Override
+@Bean
+public JobRepository jobRepository() throws BatchConfigurationException {
+    JobRepositoryFactoryBean jobRepositoryFactoryBean = new JobRepositoryFactoryBean();
+    // omitted.
+}
+----
+
+【変更後】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.batch.core.repository.support.JdbcJobRepositoryFactoryBean;
+// omitted.
+@Override
+@Bean
+public JobRepository jobRepository() throws BatchConfigurationException {
+    JdbcJobRepositoryFactoryBean jobRepositoryFactoryBean = new JdbcJobRepositoryFactoryBean();
+    // omitted.
+}
+----
+
+==== setLobHandler / getLobHandlerの削除
+
+``org.springframework.batch.core.repository.support.JobRepositoryFactoryBean#setLobHandler``
+および ``org.springframework.batch.core.configuration.annotation.AbstractBatchConfiguration#getLobHandler`` は {SB} ``5.2.1`` で非推奨となりました。 +
+これにより、``jobRepositoryFactoryBean.setLobHandler(getLobHandler());`` の呼び出しを削除する必要があります。
+
+*[手順の必要なケース]*
+
+``JavaConfig`` を利用する場合、この対応は必須です。
+
+*[変更方法 (JavaConfig の場合)]*
+
+``TerasolunaBatchConfiguration.java`` から ``jobRepositoryFactoryBean.setLobHandler(getLobHandler());`` を削除してください。 +
+``DefaultBatchConfiguration`` 内で適切に処理されるため、``LobHandler`` の明示的な設定は不要です。
+
+【削除対象】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+    @Override
+    @Bean
+    public JobRepository jobRepository() throws BatchConfigurationException {
+    // omitted
+        jobRepositoryFactoryBean.setLobHandler(getLobHandler());                     // この行を削除
+    // omitted
+    }
+
+----
+
+==== JobOperator関連の設定変更に伴う対応
+
+``TerasolunaBatchConfiguration`` に以下の二つの対応が必要です。
+
+* ``TerasolunaBatchConfiguration`` の ``jobOperator()`` メソッドの引数から ``JobExplorer``、``JobRegistry``、``JobLauncher`` を削除し、``JobOperator`` の設定からもこれらを削除
+** ``JobExplorer`` を削除する理由は<<JobExplorerの非推奨への対応,JobExplorer の非推奨への対応>>を参照
+** ``JobLauncher`` を削除する理由は<<JobLauncherの非推奨への対応,JobLauncher の非推奨への対応>>を参照
+* ``TaskExecutor`` と ``JobRegistry`` の Bean 定義を追加し、``JobOperator`` へ直接設定するように変更
+** ``JobLauncher`` に設定していた ``TaskExecutor`` は ``JobOperator`` へ直接設定するように変更
+** ``DefaultBatchConfiguration`` から ``JobRegistry`` の Bean 定義が削除されたため、別途 Bean 定義として追加 +
+なお、``JobOperator`` の引数からも除外されているが、{batch5_shortname} Framework では ``JobRegistry`` を引き続き使用するため、別途 Bean 定義を追加
+* ``TerasolunaBatchConfiguration`` の ``jobOperator()`` メソッドに ``ObservationRegistry`` の設定を追加
+* {batch5_shortname} Framework として Micrometer をサポートしないが、``TerasolunaBatchConfiguration`` は ``DefaultBatchConfiguration`` の ``jobOperator()`` メソッドをオーバーライドしているため、``DefaultBatchConfiguration`` の変更に合わせ、``jobOperator()`` メソッドに ``ObservationRegistry`` の設定を追加
+
+*[手順の必要なケース]*
+
+``JavaConfig`` を使用している場合、この対応は必須です。
+
+*[変更方法]*
+
+``TaskExecutor`` と ``JobRegistry`` の Bean 定義を追加します。
+
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.batch.core.configuration.support.MapJobRegistry;
+import org.springframework.batch.core.configuration.JobRegistry;
+
+@Bean
+public TaskExecutor taskExecutor() {
+    return new SyncTaskExecutor();
+}
+
+@Bean
+public JobRegistry jobRegistry() {
+    return new MapJobRegistry();
+}
+----
+
+``TerasolunaBatchConfiguration`` に以下の対応をしてください。
+
+* ``TerasolunaBatchConfiguration`` の ``jobOperator()`` メソッドの引数から ``JobExplorer``, ``JobRegistry``, ``JobLauncher`` を削除し、``JobOperator`` の設定からもこれらの項目を削除
+* Bean 定義を追加した ``TaskExecutor`` と ``JobRegistry`` を ``JobOperator`` へ直接設定するように変更
+* ``TerasolunaBatchConfiguration`` の ``jobOperator()`` メソッドに ``ObservationRegistry`` の設定を追加
+
+.コード例
+[%collapsible]
+====
+【変更前】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.batch.core.explore.JobExplorer;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.launch.JobLauncher;
+
+@Override
+@Bean
+public JobOperator jobOperator(JobRepository jobRepository, JobExplorer jobExplorer, JobRegistry jobRegistry, JobLauncher jobLauncher) throws BatchConfigurationException {
+    JobOperatorFactoryBean jobOperatorFactoryBean = new JobOperatorFactoryBean();
+    jobOperatorFactoryBean.setTransactionManager(this.getTransactionManager());
+    jobOperatorFactoryBean.setJobRepository(jobRepository);
+    jobOperatorFactoryBean.setJobExplorer(jobExplorer);
+    jobOperatorFactoryBean.setJobRegistry(jobRegistry);
+    jobOperatorFactoryBean.setJobLauncher(jobLauncher);
+    JobParametersConverterImpl jobParametersConverter = new JobParametersConverterImpl(
+            getDataSource());
+    jobOperatorFactoryBean.setJobParametersConverter(
+            jobParametersConverter); // changed from JobParametersConverterImpl
+
+    try {
+        jobParametersConverter.afterPropertiesSet();
+        jobOperatorFactoryBean.afterPropertiesSet();
+        return jobOperatorFactoryBean.getObject();
+
+    } catch (BatchConfigurationException e) {
+        throw e;
+    } catch (Exception e) {
+        throw new BatchConfigurationException(
+                "Unable to configure the customized job operator", e);
+    }
+}
+----
+
+【変更後】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+@Override
+@Bean
+public JobOperator jobOperator(JobRepository jobRepository) throws BatchConfigurationException {
+    JobOperatorFactoryBean jobOperatorFactoryBean = new JobOperatorFactoryBean();
+    jobOperatorFactoryBean.setJobRepository(jobRepository);
+    jobOperatorFactoryBean.setJobRegistry(jobRegistry());
+    jobOperatorFactoryBean.setTransactionManager(getTransactionManager());
+    jobOperatorFactoryBean.setObservationRegistry(getObservationRegistry());
+    JobParametersConverterImpl jobParametersConverter = new JobParametersConverterImpl(
+            getDataSource());
+    jobOperatorFactoryBean.setJobParametersConverter(
+            jobParametersConverter); // changed from JobParametersConverterImpl
+    jobOperatorFactoryBean.setTaskExecutor(taskExecutor());
+    try {
+        jobParametersConverter.afterPropertiesSet();
+        jobOperatorFactoryBean.afterPropertiesSet();
+        return jobOperatorFactoryBean.getObject();
+    } catch (BatchConfigurationException e) {
+        throw e;
+    } catch (Exception e) {
+        throw new BatchConfigurationException("Unable to configure the customized job operator", e);
+    }
+}
+----
+====
+
+==== DefaultBatchConfigurationとTerasolunaBatchConfigurationの差分解消
+
+{SB}が提供する ``DefaultBatchConfiguration`` と ``TerasolunaBatchConfiguration`` の間での不要な差分を解消するため、``TerasolunaBatchConfiguration`` の ``jobRepository`` メソッドを、{SB} 6.0.2 での ``DefaultBatchConfiguration`` の実装に合わせて修正してください。 +
+具体的な変更内容は以下のとおりです。
+
+* ``setJobKeyGenerator`` の呼び出しを追加
+* ``try/catch`` の適用範囲を ``factoryBean`` の設定箇所から ``getObject()`` の呼び出しまで拡大
+
+*[手順の必要なケース]*
+
+JavaConfig を利用している場合、この対応は推奨です。
+
+*[変更方法]*
+
+``TerasolunaBatchConfiguration`` の ``jobRepository`` メソッドを以下のように修正してください。
+
+.コード例
+[%collapsible]
+====
+【変更前】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+@Override
+@Bean
+public JobRepository jobRepository() throws BatchConfigurationException {
+    JobRepositoryFactoryBean jobRepositoryFactoryBean = new JobRepositoryFactoryBean();
+    jobRepositoryFactoryBean.setDataSource(
+            getDataSource()); // get and set adminDataSource
+    jobRepositoryFactoryBean.setTransactionManager(
+            getTransactionManager()); // get and set adminTransactionManager
+    jobRepositoryFactoryBean.setIncrementerFactory(getIncrementerFactory());
+    jobRepositoryFactoryBean.setClobType(getClobType());
+    jobRepositoryFactoryBean.setTablePrefix(getTablePrefix());
+    jobRepositoryFactoryBean.setSerializer(getExecutionContextSerializer());
+    jobRepositoryFactoryBean.setConversionService(getConversionService());
+    jobRepositoryFactoryBean.setJdbcOperations(getJdbcOperations());
+    jobRepositoryFactoryBean.setLobHandler(getLobHandler());
+    jobRepositoryFactoryBean.setCharset(getCharset());
+    jobRepositoryFactoryBean.setMaxVarCharLength(getMaxVarCharLength());
+    jobRepositoryFactoryBean.setIsolationLevelForCreateEnum(
+            Isolation.READ_COMMITTED); // changed from SERIALIZABLE
+    jobRepositoryFactoryBean.setValidateTransactionState(
+            getValidateTransactionState());
+
+    try {
+        jobRepositoryFactoryBean.setDatabaseType(getDatabaseType());
+        jobRepositoryFactoryBean.afterPropertiesSet();
+        return jobRepositoryFactoryBean.getObject();
+
+    } catch (BatchConfigurationException e) {
+        throw e;
+    } catch (Exception e) {
+        throw new BatchConfigurationException(
+                "Unable to configure the customized job repository", e);
+    }
+}
+----
+
+【変更後】
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+@Bean
+@Override
+public JobRepository jobRepository() throws BatchConfigurationException {
+    JdbcJobRepositoryFactoryBean jobRepositoryFactoryBean = new JdbcJobRepositoryFactoryBean();
+    try {
+        jobRepositoryFactoryBean.setDataSource(getDataSource()); // get and set adminDataSource
+        jobRepositoryFactoryBean.setTransactionManager(getTransactionManager()); // get and set adminTransactionManager
+        jobRepositoryFactoryBean.setDatabaseType(getDatabaseType());
+        jobRepositoryFactoryBean.setIncrementerFactory(getIncrementerFactory());
+        jobRepositoryFactoryBean.setJobKeyGenerator(getJobKeyGenerator());
+        jobRepositoryFactoryBean.setClobType(getClobType());
+        jobRepositoryFactoryBean.setTablePrefix(getTablePrefix());
+        jobRepositoryFactoryBean.setSerializer(getExecutionContextSerializer());
+        jobRepositoryFactoryBean.setConversionService(getConversionService());
+        jobRepositoryFactoryBean.setJdbcOperations(getJdbcOperations());
+        jobRepositoryFactoryBean.setCharset(getCharset());
+        jobRepositoryFactoryBean.setMaxVarCharLength(getMaxVarCharLength());
+        jobRepositoryFactoryBean.setIsolationLevelForCreateEnum(Isolation.READ_COMMITTED); // changed from SERIALIZABLE
+        jobRepositoryFactoryBean.setValidateTransactionState(getValidateTransactionState());
+        jobRepositoryFactoryBean.afterPropertiesSet();
+        return jobRepositoryFactoryBean.getObject();
+    } catch (BatchConfigurationException e) {
+        throw e;
+    } catch (Exception e) {
+        throw new BatchConfigurationException("Unable to configure the customized job repository", e);
+    }
+}
+----
+====
+
+=== TaskExecutorに@Qualifierの指定を追加
+
+``TaskExecutor`` を ``JobOperator`` へ直接設定するため、``TaskExecutor`` の Bean 定義が追加されました。 +
+このため、ジョブ定義で ``TaskExecutor`` を注入している箇所では、``@Qualifier`` による Bean 名の指定が必要になります。
+
+*[手順の必要なケース]*
+
+JavaConfig を利用し、ジョブ定義で ``TaskExecutor`` を Bean 定義している場合、この対応は必須です。 +
+{batch5_guide}の記載範囲では、link:{url_batch_guide_to}#Ch08_ParallelAndMultiple[並列処理と多重処理] の利用時が該当します。
+
+*[変更方法 (JavaConfig の場合)]*
+
+ジョブ定義で ``TaskExecutor`` を注入している箇所に ``@Qualifier`` を追加し、Bean 名を指定してください。 +
+以下は並列処理の例です。
+
+【変更前】
+[source, java]
+.SomeJobConfig.java
+----
+@Bean
+public TaskExecutor parallelTaskExecutor() {
+    ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    executor.setCorePoolSize(10);
+    executor.setQueueCapacity(200);
+    return executor;
+}
+@Bean
+public PartitionHandler partitionHandler(
+        TaskExecutor parallelTaskExecutor,
+        @Qualifier("stepWorker") Step stepWorker) {
+    // omitted.
+}
+----
+
+【変更後】
+[source, java]
+.SomeJobConfig.java
+----
+@Bean
+public TaskExecutor parallelTaskExecutor() {
+    ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    executor.setCorePoolSize(10);
+    executor.setQueueCapacity(200);
+    return executor;
+}
+@Bean
+public PartitionHandler partitionHandler(
+        // @Qualifier を追加し、Bean 名を指定します。
+        @Qualifier("parallelTaskExecutor") TaskExecutor parallelTaskExecutor,
+        @Qualifier("stepWorker") Step stepWorker) {
+    // omitted.
+}
+----
+
+=== JobExplorerの非推奨への対応
+
+{SB} 6.0.2 では ``JobExplorer`` が非推奨です。 +
+また、``JobRepository`` が ``JobExplorer`` を継承するように変更されたため、``JobExplorer`` を利用していた箇所は ``JobRepository`` へ置き換えることで対応できます。
+
+この影響により、``JobOperator`` の引数や設定項目から ``JobExplorer`` を取り除く必要があります。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法 (JavaConfig の場合)]*
+
+``JobExplorer`` を利用している箇所は ``JobRepository`` へ置換してください。 +
+また、<<JobOperator関連の設定変更に伴う対応,JobOperator 関連の設定変更に伴う対応>>で ``TerasolunaBatchConfiguration`` の ``JobOperator`` の設定から ``JobExplorer`` に関する定義を削除をしているので、そちらも合わせて確認してください。
+
+*[変更方法 (XMLConfig の場合)]*
+
+``JobExplorer`` を利用している箇所は ``JobRepository`` へ置換し、``JobOperator`` の設定から ``JobExplorer`` に関する定義を削除してください。 +
+また、``JobExplorer`` の Bean 定義自体も削除してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<bean id="jobExplorer" class="org.springframework.batch.core.explore.support.JobExplorerFactoryBean"
+          p:dataSource-ref="adminDataSource"
+          p:transactionManager-ref="adminTransactionManager"/>
+<!-- omitted. -->
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.SimpleJobOperator"
+          p:jobRepository-ref="jobRepository"
+          p:jobRegistry-ref="jobRegistry"
+          p:jobExplorer-ref="jobExplorer"
+          p:jobParametersConverter-ref="jobParametersConverter"
+          p:jobLauncher-ref="jobLauncher"/>
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<!-- jobExplorerのBean定義を削除します。 -->
+<!-- omitted. -->
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.SimpleJobOperator"
+          p:jobRepository-ref="jobRepository"
+          p:jobRegistry-ref="jobRegistry"
+          <!-- jobExplorer-refを削除します。 -->
+          p:jobParametersConverter-ref="jobParametersConverter"
+          p:jobLauncher-ref="jobLauncher"/>
+----
+
+=== JobLauncherの非推奨への対応
+==== JobLauncherからJobOperatorへの移行
+
+{SB} 6.0.2 では ``org.springframework.batch.core.launch.JobLauncher`` が非推奨です。 +
+また、``org.springframework.batch.core.launch.JobOperator`` が ``org.springframework.batch.core.launch.JobLauncher`` を継承するように変更されたため、``JobLauncher`` を利用していた箇所は ``JobOperator`` へ置き換えることで対応できます。
+
+この変更に伴い、``JobOperator`` の引数や設定項目から ``JobLauncher`` の参照を削除してください。 +
+あわせて、``JobLauncher`` に設定していた ``TaskExecutor`` は、``JobOperator`` へ直接設定するように変更してください。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法 (JavaConfig の場合)]*
+
+``JobLauncher`` を利用している箇所は ``JobOperator`` へ置換してください。 +
+また、<<JobOperator関連の設定変更に伴う対応,JobOperator 関連の設定変更に伴う対応>>で ``TerasolunaBatchConfiguration`` の ``JobOperator`` の設定から ``JobLauncher`` に関する定義の削除と、``TaskExecutor`` を ``JobOperator`` へ直接設定するように変更をしているので、そちらも合わせて確認してください。
+
+*[変更方法 (XMLConfig の場合)]*
+
+``JobOperator`` の設定から ``JobLauncher`` の参照を削除し、``JobLauncher`` に設定していた ``TaskExecutor`` を ``JobOperator`` へ設定してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.TaskExecutorJobLauncher"
+      p:jobRepository-ref="jobRepository" p:taskExecutor-ref="syncTaskExecutor" />
+<bean id="syncTaskExecutor" class="org.springframework.core.task.SyncTaskExecutor"/>
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.SimpleJobOperator"
+      p:jobRepository-ref="jobRepository"
+      p:jobRegistry-ref="jobRegistry"
+      p:jobParametersConverter-ref="jobParametersConverter"
+      p:jobLauncher-ref="jobLauncher"/>
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<bean id="taskExecutor" class="org.springframework.core.task.SyncTaskExecutor"/>
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.SimpleJobOperator"
+      p:jobRepository-ref="jobRepository"
+      p:jobRegistry-ref="jobRegistry"
+      p:jobParametersConverter-ref="jobParametersConverter"
+      p:taskExecutor-ref="taskExecutor"/>
+----
+
+==== 非同期実行(Webコンテナ)からJobLauncherのBean定義を削除
+
+``JobOperator`` に ``TaskExecutor`` を直接設定するようになったため、``JobLauncher`` の Bean 定義は不要になりました。 +
+非同期実行 (Web コンテナ) を利用している場合は、``SpringMvcRestConfig`` から ``JobLauncher`` の Bean 定義を削除してください。
+
+*[手順の必要なケース]*
+
+非同期実行 (Web コンテナ) を利用している場合、この対応は必須です。 +
+{batch5_guide}の記載範囲では、link:{url_batch_guide_to}#Ch04_AsyncJobWithWeb_HowToUse_WebApp_Config[Web アプリケーションの設定] の利用時が該当します。
+
+*[変更方法 (JavaConfig の場合)]*
+
+<<JobOperator関連の設定変更に伴う対応,JobOperator 関連の設定変更に伴う対応>>で、以下のように ``TerasolunaBatchConfiguration`` が変更されていることを前提とします。
+
+[source, java]
+.TerasolunaBatchConfiguration.java
+----
+import org.springframework.core.task.TaskExecutor;
+// omitted.
+@Override
+@Bean
+public JobOperator jobOperator(JobRepository jobRepository, JobRegistry jobRegistry) throws BatchConfigurationException {
+    // omitted.
+    jobOperatorFactoryBean.setTaskExecutor(taskExecutor());
+    // omitted.
+}
+@Bean
+public TaskExecutor taskExecutor() {
+    return new SyncTaskExecutor();
+}
+----
+
+``SpringMvcRestConfig.java`` から、``JobLauncher`` の Bean 定義を削除してください。
+
+【変更前】
+[source, java]
+.SpringMvcRestConfig.java
+----
+import org.springframework.batch.core.launch.JobLauncher;
+// omitted.
+@Bean
+public JobLauncher jobLauncher(JobRepository jobRepository, TaskExecutor taskExecutor) {
+    TaskExecutorJobLauncher jobLauncher = new TaskExecutorJobLauncher();
+    jobLauncher.setJobRepository(jobRepository);
+    jobLauncher.setTaskExecutor(taskExecutor);
+    return jobLauncher;
+}
+----
+
+【変更後】
+
+``JobLauncher`` の Bean 定義を削除してください。
+
+*[変更方法 (XMLConfig の場合)]*
+
+``spring-mvc-rest.xml`` から、``JobLauncher`` の Bean 定義を削除してください。
+
+【変更前】
+[source, xml]
+.spring-mvc-rest.xml
+----
+<bean id="jobLauncher" class="org.springframework.batch.core.launch.support.TaskExecutorJobLauncher"
+      p:jobRepository-ref="jobRepository"
+      p:taskExecutor-ref="taskExecutor" />
+----
+
+【変更後】
+
+``JobLauncher`` の Bean 定義を削除してください。
+
+=== 制御文字の出力抑止に対応したログフォーマットへの対応
+
+ログフォーマットを変更することで、制御文字の出力抑止を行ってください。 +
+本手順を行うことで、ログをコンソール (ターミナル) で閲覧 (表示) する際に、ユーザの悪意のある入力等によって、コンソール (ターミナル) が持つ特殊な機能が呼び出されることを防ぐことができるようになります。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``logback.xml`` に設定されているログフォーマット上、外部からの入力値が埋め込まれる可能性がある部分に対し、一部 (水平タブ, CR, LF) を除く制御文字 (C0 制御文字 (ASCII 制御文字) と C1 制御文字 (U+0080～U+009F)) を別の文字 (あるいは文字列) に置換するよう設定してください。 +
+制御文字の置換は、
+
+``%replace(…){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}`` +
+※「…」は、外部からの入力値が埋め込まれる可能性がある部分 (「%msg」等) +
+のような記法で設定できます。 +
+
+``logback.xml`` 内で外部からの入力値が埋め込まれる可能性がある主な部分は、以下の三つです。
+
+* ``%msg``
+* ``%xEx``
+* ``%X{X-Track}``
+
+{batch5_shortname} ブランクプロジェクトのデフォルトでは ``%msg`` と ``%xEx`` が対象となります。 +
+これら以外に外部からの入力値が埋め込まれる可能性がある部分がある場合は、適宜修正してください。
+
+【変更前】
+[source, xml]
+.logback.xml
+----
+    <appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %replace(%msg){'(\r\n|\r|\n)','$1  '}%n%replace(%replace(%xEx){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex</pattern>
+        </encoder>
+    </appender>
+----
+
+【変更後】
+[source, xml]
+.logback.xml
+----
+    <appender name="consoleLog" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern><![CDATA[[%d{yyyy/MM/dd HH:mm:ss}] [%thread] [%-22logger{22}] [%-5level] %replace(%replace(%msg){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}){'(\r\n|\r|\n)','$1  '}%n%replace(%replace(%replace(%xEx){'[\p{IsControl}&&[^\t\r\n]]','<CTRL>'}){'(\r\n|\r|\n)','$1  '}){'  $',''}%nopex]]></pattern>
+        </encoder>
+    </appender>
+----
+
+=== SLF4Jを優先して使用するためのLogFactory明示設定について
+
+{batch5_shortname} Framework のブランクプロジェクトでは、アプリケーション全体のログ基盤として ``SLF4J + Logback`` を利用しています。 +
+Spring 7.0.3 のログライブラリとして使用される ``Commons Logging`` では、利用可能なログ実装を自動検出するため、環境によっては ``SLF4J`` 以外の実装が誤って選択される可能性があります。 +
+そのため、ブランクプロジェクトの初期構成として、``Slf4jLogFactory`` を明示的に指定し、``SLF4J`` が必ず優先されるように設定を追加します。
+
+*[手順の必要なケース]*
+
+この対応は必須です。
+
+*[変更方法]*
+
+``Commons Logging`` を利用するライブラリが確実に ``SLF4J`` 経由で ``Logback`` へ出力されるようにするため、 +
+src/main/resources 配下に ``commons-logging.properties`` を新規作成し、以下を追加する。
+
+[source, xml]
+.commons-logging.properties
+----
+org.apache.commons.logging.LogFactory=org.apache.commons.logging.impl.Slf4jLogFactory
+----
+
+=== SimpleJobOperatorの非推奨への対応
+
+{SB} 6.0.2 では ``SimpleJobOperator`` が非推奨です。 +
+``SimpleJobOperator`` を継承する形で新設された ``TaskExecutorJobOperator`` へ移行してください。
+
+*[手順の必要なケース]*
+
+``XMLConfig`` を利用する場合、この対応は必須です。 +
+``JavaConfig`` の場合、``JobOperatorFactoryBean`` を利用しており ``SimpleJobOperator`` を直接定義していません。 +
+{SB} 6.0.2 では ``JobOperatorFactoryBean`` が ``TaskExecutorJobOperator`` を生成するようになっているため、対応不要です。
+
+*[変更方法]*
+
+``launch-context.xml`` の ``jobOperator`` 定義で ``SimpleJobOperator`` を利用している箇所を ``TaskExecutorJobOperator`` へ置換してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml
+----
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.SimpleJobOperator"
+<!-- omitted. -->
+p:taskExecutor-ref="taskExecutor" />
+----
+
+【変更後】
+[source, xml]
+.launch-context.xml
+----
+<bean id="jobOperator" class="org.springframework.batch.core.launch.support.TaskExecutorJobOperator"
+<!-- omitted. -->
+p:taskExecutor-ref="taskExecutor" />
+----
+
+=== JobRegistrySmartInitializingSingletonの削除
+
+``MapJobRegistry`` が ``SmartInitializingSingleton`` を継承するようになったことで、``JobRegistrySmartInitializingSingleton`` を Bean 定義する必要がなくなりました。
+
+*[手順の必要なケース]*
+
+``XMLConfig`` を利用する場合、この対応は必須です。 +
+``JavaConfig`` の場合、``JobRegistrySmartInitializingSingleton`` は元々 ``DefaultBatchConfiguration`` で定義されており、{SB} 6.0.2 ではこの定義が削除されているため、対応不要です。
+
+*[変更方法]*
+
+``launch-context.xml``、``async-batch-daemon.xml`` の ``JobRegistrySmartInitializingSingleton`` を削除してください。
+
+【変更前】
+[source, xml]
+.launch-context.xml, async-batch-daemon.xml
+----
+<bean class="org.springframework.batch.core.configuration.support.JobRegistrySmartInitializingSingleton"
+         p:jobRegistry-ref="jobRegistry"/>
+----
+
+【変更後】
+
+``JobRegistrySmartInitializingSingleton`` を削除してください。
+
+=== ChunkListenerのアノテーションを付与したメソッドの対応
+
+{SB} 6.0.0 では ``ChunkListener`` のアノテーション (``@BeforeChunk``, ``@AfterChunk``, ``@AfterChunkError``) を付与したメソッドが動作しない (``IllegalArgumentException`` が発生) 問題があり、詳細は{batch5_guide}の {url_batch_guide_to}#Ch04_Listener_HowToUse_Impl_WithAnnotation[アノテーションを付与する場合] をご確認ください。 +
+そのため、チャンク処理に対してリスナーを設定したい場合は、``ChunkListener`` インタフェースを実装する必要があります。 +
+
+*[手順の必要なケース]*
+
+``ChunkListener`` のアノテーションを付与したメソッドを使用している場合、この対応は必須です。
+
+*[変更方法]*
+
+``ChunkListener`` のアノテーションを付与したメソッドに対して、``ChunkListener`` インタフェースを実装するように変更します。
+
+【変更前】
+[source, java]
+----
+@Component
+public class ChunkAnnotationListener {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChunkAnnotationListener.class);
+
+    @BeforeChunk
+    public void beforeChunk(ChunkContext context) {
+        logger.info("before chunk.");
+    }
+
+    @AfterChunk
+    public void afterChunk(ChunkContext context) {
+        logger.info("after chunk.");
+    }
+
+    @AfterChunkError
+    public void afterChunkError(ChunkContext context) {
+        Exception e = (Exception) context.getAttribute(ChunkListener.ROLLBACK_EXCEPTION_KEY);
+        logger.error("after chunk error.", e);
+    }
+}
+----
+
+【変更後】
+[source, java]
+----
+@Component
+public class ChunkOverrideListener implements ChunkListener {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChunkOverrideListener.class);
+
+    @Override
+    public void beforeChunk(ChunkContext context) {
+        logger.info("before chunk.");
+    }
+
+    @Override
+    public void afterChunk(ChunkContext context) {
+        logger.info("after chunk.");
+    }
+
+    @Override
+    public void afterChunkError(ChunkContext context) {
+        Exception e = (Exception) context.getAttribute(ChunkListener.ROLLBACK_EXCEPTION_KEY);
+        logger.error("after chunk error.", e);
+    }
+}
+----
+
+``ChunkListener`` インタフェースを実装した ``Listener`` クラスを、``Step`` のリスナーとして設定します。
+
+【変更前】
+[source, java]
+----
+@Bean
+public Step step01(JobRepository jobRepository,
+                   // omitted
+                   ChunkAnnotationListener listener) {
+    return new StepBuilder("job01.step01",
+            jobRepository)
+            .chunk(10, transactionManager)
+            .listener(listener)
+            // omitted
+            .build();
+}
+----
+
+【変更後】
+[source, java]
+----
+@Bean
+public Step step01(JobRepository jobRepository,
+                   // omitted
+                   ChunkOverrideListener listener) {
+    return new StepBuilder("job01.step01",
+            jobRepository)
+            .chunk(10, transactionManager)
+            .listener(listener)
+            // omitted
+            .build();
+}
+----
+
+=== JobOperator.stop(long executionId) / restart(long executionId)の非推奨への対応
+
+``org.springframework.batch.core.launch.JobOperator.stop(long executionId)`` および ``org.springframework.batch.core.launch.JobOperator.restart(long executionId)`` メソッドが非推奨になりました。 +
+かわりに、それぞれ ``org.springframework.batch.core.launch.JobOperator.stop(JobExecution jobExecution)`` および ``org.springframework.batch.core.launch.JobOperator.restart(JobExecution jobExecution)`` メソッドを使用してください。
+
+また、スローする例外も変更されたため、合わせて修正してください。
+
+*[手順の必要なケース]*
+
+``JobOperator.stop(long executionId)`` または ``JobOperator.restart(long executionId)`` を利用している場合、この対応は必須です。 +
+{batch5_guide}の記載範囲では、link:{url_batch_guide_to}#Ch04_AsyncJobWithWeb_HowToExtend_StopAndRestart[非同期実行 (Web コンテナ)] の利用時が該当します。
+
+*[変更方法]*
+
+以下、三つの対応を行ってください。
+
+* ``long executionId`` を引数に渡す形式から、``JobRepository.getJobExecution(long)`` で ``JobExecution`` を取得し、``JobOperator.stop`` または ``JobOperator.restart`` へ渡す形式に変更
+* ``JobOperator.stop`` と ``JobOperator.restart`` がスローする例外も合わせて変更
+* ``JobOperator.restart`` の戻り値も ``Long`` から ``JobExecution`` に変更されているため、``JobExecution`` の ID が必要な場合は ``JobExecution#getJobInstanceId()`` を利用
+** ``JobExecution#getJobId()`` を利用していた場合、メソッド名が変更されたため ``JobExecution#getJobInstanceId()`` へ変更
+
+以下は、非同期実行 (Web コンテナ) の場合の変更例です。
+
+【変更前】
+[source, java]
+.JobController.java
+----
+public ResponseEntity<JobOperationResource> stop(
+        @PathVariable("jobExecutionId") Long jobExecutionId) {
+    // omitted.
+    boolean result = false;
+    try {
+        result = jobOperator.stop(jobExecutionId);
+        // omitted.
+    } catch (NoSuchJobExecutionException | JobExecutionNotRunningException e) {
+        // omitted.
+    }
+}
+public ResponseEntity<JobOperationResource> restart(
+        @PathVariable("jobExecutionId") Long jobExecutionId) {
+    // omitted.
+    try {
+        Long id = jobOperator.restart(jobExecutionId);
+        responseResource.setJobExecutionId(id);
+        // omitted.
+    } catch (JobInstanceAlreadyCompleteException | NoSuchJobExecutionException | NoSuchJobException | JobRestartException | JobParametersInvalidException e) {
+    // omitted
+    }
+}
+----
+
+【変更後】
+[source, java]
+.JobController.java
+----
+public ResponseEntity<JobOperationResource> stop(
+        @PathVariable("jobExecutionId") Long jobExecutionId) {
+    // omitted.
+    boolean result = false;
+    JobExecution jobExecution = jobRepository.getJobExecution(jobExecutionId);
+    try {
+        result = jobOperator.stop(jobExecution);
+        // omitted.
+    } catch (JobExecutionNotRunningException e) {
+        // omitted.
+    }
+}
+public ResponseEntity<JobOperationResource> restart(
+        @PathVariable("jobExecutionId") Long jobExecutionId) {
+    // omitted.
+    JobExecution jobExecution = jobRepository.getJobExecution(jobExecutionId);
+    try {
+        JobExecution restartedJobExecution = jobOperator.restart(jobExecution);
+        responseResource.setResultMessage("Job restarted on job execution id = " + restartedJobExecution.getJobInstanceId());
+        // omitted.
+    } catch (JobRestartException e) {
+    // omitted
+    }
+}
+----
+
+=== Jackson2とJackson3への対応
+
+{SB} 6.0.0 から、Jackson 3 への対応が行われ、これに伴い Spring が提供する Jackson2 用のクラスが非推奨になりました。 +
+{batch5_shortname} Framework としては、 {url_batch_guide_to}#Ch04_AsyncJobWithWeb_HowToUse_WebApp_Config[Web アプリケーションの設定] にある NOTE で説明している通り、XMLConfig を利用する構成では ``Jackson3`` を利用することは困難なため、
+JavaConfig では ``Jackson3`` を利用する修正を行い、XMLConfig では ``Jackson2`` 用のクラスを明示的に利用する修正を行います。
+
+XMLConfig で ``Jackson2`` をそのまま継続利用できるようにするため、共通ライブラリでは ``Jackson2`` の依存関係を残していますが、将来的に ``Jackson2`` 用の MessageConverter が削除される可能性があります。
+
+*[手順の必要なケース]*
+
+Web コンテナによる非同期実行を行っている場合、この対応は必須です。
+
+*[変更方法]*
+
+pom.xml は、Jackson2 の依存は残したまま、Jackson3 の依存を追加します。
+
+【変更前】
+[source, xml]
+.pom.xml
+----
+<dependency>
+    <groupId>com.fasterxml.jackson.core</groupId>
+    <artifactId>jackson-databind</artifactId>
+</dependency>
+----
+
+【変更後】
+[source, xml]
+.pom.xml
+----
+<!-- グループIDが異なるJackson3の依存を追加 -->
+<dependency>
+    <groupId>tools.jackson.core</groupId>
+    <artifactId>jackson-databind</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>com.fasterxml.jackson.core</groupId>
+    <artifactId>jackson-databind</artifactId>
+</dependency>
+----
+
+*[変更方法 (JavaConfig の場合)]*
+
+JavaConfig では、Spring がデフォルトで提供する Jackson3 用のクラスを利用するため、``@EnableWebMvc`` を付与したクラスに対して、Jackson に関連する Bean 定義の削除を行います。
+
+【変更前】
+[source, java]
+.SpringMvcRestConfig.java
+----
+@EnableWebMvc
+public class SpringMvcRestConfig implements WebMvcConfigurer {
+
+    @Override
+    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
+        converters.add(jsonMessageConverter(objectMapper()));
+    }
+
+    @Bean("jsonMessageConverter")
+    public MappingJackson2HttpMessageConverter jsonMessageConverter(
+            ObjectMapper objectMapper) {
+        MappingJackson2HttpMessageConverter bean = new MappingJackson2HttpMessageConverter(objectMapper);
+        return bean;
+    }
+
+    @Bean("objectMapper")
+    public ObjectMapper objectMapper() {
+        Jackson2ObjectMapperFactoryBean bean = new Jackson2ObjectMapperFactoryBean();
+        bean.setDateFormat(stdDateFormat());
+        bean.afterPropertiesSet();
+        return bean.getObject();
+    }
+
+    @Bean
+    public StdDateFormat stdDateFormat() {
+        return new StdDateFormat();
+    }
+
+    // omitted
+}
+----
+
+【変更後】
+[source, java]
+.SpringMvcRestConfig.java
+----
+@EnableWebMvc
+public class SpringMvcRestConfig implements WebMvcConfigurer {
+
+    // Jackson3用のクラスを利用するため、Jacksonに関連するBean定義は削除
+    // omitted
+}
+----
+
+*[変更方法 (XMLConfig の場合)]*
+
+XMLConfig では、Jackson3 用のクラスを利用しないために、Bean 定義に Jackson2 用のクラスを明示的に利用するための記述を追加します。 +
+``mvc:annotation-driven`` に対して ``message-converters`` の設定を行うため、``MessageConverter`` の bean 定義をして設定します。
+
+【変更前】
+[source, xml]
+.spring-mvc-rest.xml
+----
+<!-- omitted -->
+<!-- Springが提供するデフォルトのMessageConverterを使用するため、追加の設定は行われていない -->
+<mvc:annotation-driven />
+<!-- omitted -->
+----
+
+【変更後】
+[source, xml]
+.spring-mvc-rest.xml
+----
+<!-- omitted -->
+<bean id="jsonMessageConverter"
+      class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter"
+      p:objectMapper-ref="objectMapper"/>
+
+<bean id="objectMapper" class="org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean">
+    <property name="dateFormat">
+        <bean class="com.fasterxml.jackson.databind.util.StdDateFormat"/>
+    </property>
+    <property name="featuresToDisable">
+        <array>
+            <util:constant static-field="com.fasterxml.jackson.databind.MapperFeature.DEFAULT_VIEW_INCLUSION" />
+            <util:constant static-field="com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES" />
+        </array>
+    </property>
+</bean>
+
+<mvc:annotation-driven>
+  <mvc:message-converters register-defaults="false">
+    <ref bean="jsonMessageConverter"/>
+  </mvc:message-converters>
+</mvc:annotation-driven>
+<!-- omitted -->
+----
+
+=== 例外クラスの名前が変更されたことによる対応
+
+{SB} 6.0.0 から、``JobParametersInvalidException`` から ``InvalidJobParametersException`` にクラス名が変更されました。 +
+``JobParametersInvalidException`` を利用している場合は、修正が必要になります。
+
+*[手順の必要なケース]*
+
+該当する例外クラスを利用している場合、この対応は必須です。
+
+*[変更方法]*
+
+``JobParametersInvalidException`` を ``catch`` している箇所は ``InvalidJobParametersException`` を ``catch`` するように変更します。
+
+【変更前】
+[source, java]
+----
+} catch (JobParametersInvalidException e) {
+    // omitted
+}
+----
+
+【変更後】
+[source, java]
+----
+} catch (InvalidJobParametersException e) {
+    // omitted
+}
+----
+
+=== JobParameters.getParameters()からJobParameters.parameters()に変わったことに伴う対応
+
+{SB} 6.0.0 から、``JobParametes`` に実装されている、``JobParameter`` を取得するメソッドの名前とその戻り値が、以下のように変更された。 +
+
+* 修正前
+** メソッド名: ``JobParameters#getParameters()``
+** 戻り値: ``Map<String, JobParameter<?>>``
+
+* 修正後
+** メソッド名: ``JobParameters#parameters()``
+** 戻り値: ``Set<JobParameter<?>>``
+
+そのため、``JobParameters#getParameters()`` を使用している箇所は、``JobParameters#parameters()`` を使用するように変更する必要があります。
+
+*[手順の必要なケース]*
+
+``JobParameters#getParameters()`` を使用している場合、この対応は必須です。
+
+*[変更方法]*
+
+``JobParameters#getParameters()`` を使用している箇所を ``JobParameters#parameters()`` を使用するように変更します。 +
+パラメータを網羅するコードを例として以下に示します。
+
+【変更前】
+[source, java]
+----
+Map<String, JobParameter<?>> parameters = jobParameters.getParameters();
+for (Map.Entry<String, JobParameter<?>> entry : parameters.entrySet()) {
+    String parameterName = entry.getKey();
+    JobParameter<?> parameterValue = entry.getValue();
+}
+----
+
+【変更後】
+[source, java]
+----
+Set<JobParameter<?>> parameters = jobParameters.parameters();
+for (JobParameter<?> parameter : parameters) {
+    String parameterName = parameter.getName();
+    Object parameterValue = parameter.getValue();
+}
+----
+
+=== ItemReader、ItemWriterの実装クラスの一部にコンストラクタの引数が追加されたことに伴う対応
+
+{SB} 6.0.0 から、一部の ``ItemReader`` や ``ItemWriter`` の実装クラスや関連するクラスのコンストラクタに引数が追加されました。 +
+そのため、コンストラクタに引数が追加されたクラスを使用している箇所は、追加された引数を設定するように変更する必要があります。
+
+*[手順の必要なケース]*
+
+コンストラクタに引数が追加されたクラスを使用している場合、この対応は必須です。
+
+*[変更方法 (JavaConfig の場合)]*
+
+JavaConfig では ``ItemReader`` や ``ItemWriter`` の実装クラスは Builder クラスを利用しているため、コンストラクタに対する変更は発生しません。 +
+それ以外でコンストラクタに引数が追加されたクラスについては、追加された引数を設定するように変更する必要があります。 +
+{batch5_guide}上で紹介している範囲で、JavaConfig では下記のクラスの移行例を示します。
+
+* PatternMatchingCompositeLineMapper
+** tokenizers
+** fieldSetMappers
+* FormatterLineAggregator
+** format
+
+.移行例 (JavaConfig)
+[%collapsible]
+====
+【変更前】
+[source, java]
+.PatternMatchingCompositeLineMapper.java
+----
+final PatternMatchingCompositeLineMapper lineMapper = new PatternMatchingCompositeLineMapper();
+lineMapper.setTokenizers(tokenizers);
+lineMapper.setFieldSetMappers(fieldSetMappers);
+----
+
+【変更後】
+[source, java]
+.PatternMatchingCompositeLineMapper.java
+----
+final PatternMatchingCompositeLineMapper lineMapper = new PatternMatchingCompositeLineMapper(tokenizers, fieldSetMappers);
+----
+
+【変更前】
+[source, java]
+.FormatterLineAggregator.java
+----
+final FormatterLineAggregator<SalesPlanDetail> lineAggregator = new FormatterLineAggregator<>();
+lineAggregator.setFormat("%s%4s%2s%s%10s");
+----
+
+【変更後】
+[source, java]
+.FormatterLineAggregator.java
+----
+final FormatterLineAggregator<SalesPlanDetail> lineAggregator = new FormatterLineAggregator<>("%s%4s%2s%s%10s");
+----
+====
+
+*[変更方法 (XMLConfig の場合)]*
+
+{batch5_guide}上で紹介している範囲で、XMLConfig では下記のクラスの移行例を示します。
+
+* FlatFileItemReader
+** lineMapper
+* FlatFileItemWriter
+** lineAggregator
+* StaxEventItemReader
+** unmarshaller
+* StaxEventItemWriter
+** marshaller
+* CompositeItemWriter
+** delegates
+* PatternMatchingCompositeLineMapper
+** tokenizers
+** fieldSetMappers
+* FormatterLineAggregator
+** format
+
+.移行例 (XMLConfig)
+[%collapsible]
+====
+【変更前】
+[source, xml]
+.FlatFileItemReader.xml
+----
+<bean id="reader" class="org.springframework.batch.item.file.FlatFileItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}">
+    <property name="lineMapper">
+        <bean class="org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper">
+            <!-- omitted -->
+        </bean>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.FlatFileItemReader.xml
+----
+<bean id="reader" class="org.springframework.batch.infrastructure.item.file.FlatFileItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}">
+    <constructor-arg>
+        <bean class="org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper">
+            <!-- omitted -->
+        </bean>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.FlatFileItemWriter.xml
+----
+<bean id="writer" class="org.springframework.batch.item.file.FlatFileItemWriter" scope="step"
+      p:resource="file:#{jobParameters['outputFile']}"
+      p:transactional="false">
+    <property name="lineAggregator">
+        <bean class="org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator">
+            <!-- omitted -->
+        </bean>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.FlatFileItemWriter.xml
+----
+<bean id="writer" class="org.springframework.batch.infrastructure.item.file.FlatFileItemWriter" scope="step"
+      p:resource="file:#{jobParameters['outputFile']}"
+      p:transactional="false">
+    <constructor-arg>
+        <bean class="org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator">
+            <!-- omitted -->
+        </bean>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.StaxEventItemReader.xml
+----
+<bean id="reader" class="org.springframework.batch.item.xml.StaxEventItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}"
+      p:fragmentRootElementName="SalesPlanDetail">
+    <property name="unmarshaller">
+        <bean class="org.springframework.oxm.jaxb.Jaxb2Marshaller">
+            <!-- omitted -->
+        </bean>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.StaxEventItemReader.xml
+----
+<bean id="reader" class="org.springframework.batch.infrastructure.item.xml.StaxEventItemReader" scope="step"
+      p:resource="file:#{jobParameters['inputFile']}"
+      p:fragmentRootElementName="SalesPlanDetail">
+    <constructor-arg>
+        <bean class="org.springframework.oxm.jaxb.Jaxb2Marshaller">
+            <!-- omitted -->
+        </bean>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.StaxEventItemWriter.xml
+----
+<bean id="writer" class="org.springframework.batch.item.xml.StaxEventItemWriter" scope="step"
+      p:resource="file:#{jobParameters['outputFile']}"
+      p:rootTagName="records">
+    <property name="marshaller">
+        <bean class="org.springframework.oxm.jaxb.Jaxb2Marshaller">
+            <!-- omitted -->
+        </bean>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.StaxEventItemWriter.xml
+----
+<bean id="writer" class="org.springframework.batch.infrastructure.item.xml.StaxEventItemWriter" scope="step"
+      p:resource="file:#{jobParameters['outputFile']}"
+      p:rootTagName="records">
+    <constructor-arg>
+        <bean class="org.springframework.oxm.jaxb.Jaxb2Marshaller">
+            <!-- omitted -->
+        </bean>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.CompositeItemWriter.xml
+----
+<bean id="compositeWriter" class="org.springframework.batch.item.support.CompositeItemWriter">
+    <property name="delegates">
+        <list>
+            <ref bean="performanceWriter"/>
+            <ref bean="planWriter"/>
+        </list>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.CompositeItemWriter.xml
+----
+<bean id="compositeWriter" class="org.springframework.batch.infrastructure.item.support.CompositeItemWriter">
+    <constructor-arg>
+        <list>
+            <ref bean="performanceWriter"/>
+            <ref bean="planWriter"/>
+        </list>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.PatternMatchingCompositeLineMapper.xml
+----
+<bean class="org.springframework.batch.item.file.mapping.PatternMatchingCompositeLineMapper">
+    <property name="tokenizers">
+        <map>
+            <!-- omitted -->
+        </map>
+    </property>
+    <property name="fieldSetMappers">
+        <map>
+            <!-- omitted -->
+        </map>
+    </property>
+</bean>
+----
+
+【変更後】
+[source, xml]
+.PatternMatchingCompositeLineMapper.xml
+----
+<bean class="org.springframework.batch.infrastructure.item.file.mapping.PatternMatchingCompositeLineMapper">
+    <constructor-arg>
+        <map>
+            <!-- omitted -->
+        </map>
+    </constructor-arg>
+    <constructor-arg>
+        <map>
+            <!-- omitted -->
+        </map>
+    </constructor-arg>
+</bean>
+----
+
+【変更前】
+[source, xml]
+.FormatterLineAggregator.xml
+----
+<bean class="org.springframework.batch.item.file.transform.FormatterLineAggregator"
+    p:format="%s%4s%2s%s%10s">
+    <!-- omitted -->
+</bean>
+----
+
+【変更後】
+[source, xml]
+.FormatterLineAggregator.xml
+----
+<bean class="org.springframework.batch.infrastructure.item.file.transform.FormatterLineAggregator">
+    <constructor-arg value="%s%4s%2s%s%10s"/>
+    <!-- omitted -->
+</bean>
+----
+====
+
+=== JavaConfigへの移行対応
+
+{SB} 6.0.0 から、``XMLConfig`` で使用する{SB}のスキーマが非推奨になりました。 +
+{SB}の公式 https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide#deprecated-features[Migration Guide] では、XML 設定が非推奨 (deprecated) となり、将来的に削除される予定であることがアナウンスされています。 +
+そのため、``XMLConfig`` を使用している場合は、``JavaConfig`` へ移行することを推奨します。
+*[手順の必要なケース]*
+
+この対応は推奨です。
+
+*[変更方法]*
+
+``JavaConfig`` 用の{batch5_shortname} Framework のブランクプロジェクトを作成後、``XMLConfig`` で定義されているジョブ定義を ``JavaConfig`` へ移行します。 +
+ここでは、``XMLConfig`` 用のブランクプロジェクトで用意されているジョブ定義を ``JavaConfig`` 用のブランクプロジェクトへ移行する例を紹介します。 +
+それ以外の移行方法については、 {url_batch_guide_to}[{batch5_guide}] を参照してください。
+
+==== 移行例
+
+この移行例では、``XMLConfig`` 用のブランクプロジェクトで用意されているジョブ定義を、``JavaConfig`` 用のブランクプロジェクトへ移行する手順を示します。
+
+===== [手順1] JavaConfig用のブランクプロジェクトを作成
+
+``JavaConfig`` 用の{batch5_shortname} Framework のブランクプロジェクトを作成します。
+[source, bash]
+----
+$ mvn archetype:generate \
+  -DarchetypeGroupId=org.terasoluna.batch \
+  -DarchetypeArtifactId=terasoluna-batch-archetype \
+  -DarchetypeVersion=5.8.0.RELEASE
+----
+
+ブランクプロジェクトの作成方法の詳細は {url_batch_guide_to}#Ch02_TerasolunaBatchArchetype[{batch5_guide}(ブランクプロジェクトの作成)] を参照してください。
+
+===== [手順2] XMLConfigのジョブ定義をJavaConfigへ移行
+
+移行元の ``XMLConfig`` で定義されているジョブ定義を、``JavaConfig`` クラスに移行します。
+
+下記の移行例では、以下の点に注意して ``XMLConfig`` から ``JavaConfig`` へ変換しています:
+
+* ``XMLConfig`` 内の ``<import>`` タグは、``JavaConfig`` の ``@Import`` アノテーションに対応します
+* ``XMLConfig`` 内の ``<context:component-scan>`` タグは、``JavaConfig`` の ``@ComponentScan`` アノテーションに対応します
+* ``XMLConfig`` 内の ``<mybatis:scan>`` タグは、``JavaConfig`` の ``@MapperScan`` アノテーションに対応します
+* ``XMLConfig`` 内の ``<bean>`` タグは、``JavaConfig`` の ``@Bean`` アノテーションを付与したメソッドに対応します
+* ``XMLConfig`` 内の ``<batch:job>`` および ``<batch:step>`` タグは、``JobBuilder`` および ``StepBuilder`` を使用した Bean メソッドに対応します
+
+下記以外のジョブ定義の移行方法については、 {url_batch_guide_to}[{batch5_guide}] の各章を参照してください。
+
+以下は、ブランクプロジェクトに含まれる ``job01`` の移行例です。
+
+.JavaConfig への移行例
+[%collapsible]
+====
+【移行前: XMLConfig】
+[source, xml]
+.src\main\resources\META-INF\jobsjob01.xml
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:batch="http://www.springframework.org/schema/batch"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:mybatis="http://mybatis.org/schema/mybatis-spring"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+             http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+             http://www.springframework.org/schema/batch https://www.springframework.org/schema/batch/spring-batch.xsd
+             http://mybatis.org/schema/mybatis-spring http://mybatis.org/schema/mybatis-spring.xsd">
+
+    <import resource="classpath:META-INF/spring/job-base-context.xml"/>
+
+    <context:component-scan base-package="org.terasoluna.batch.tutorial.job01" />
+    <mybatis:scan           base-package="org.terasoluna.batch.tutorial.job01" factory-ref="jobSqlSessionFactory"/>
+
+    <bean id="employeeReader" class="org.springframework.batch.infrastructure.item.support.ListItemReader" scope="step">
+        <constructor-arg>
+            <list value-type="org.terasoluna.batch.tutorial.job01.Employee">
+                <bean class="org.terasoluna.batch.tutorial.job01.Employee" p:empId="1" p:empName="scott" />
+                <bean class="org.terasoluna.batch.tutorial.job01.Employee" p:empId="2" p:empName="virgil" />
+                <bean class="org.terasoluna.batch.tutorial.job01.Employee" p:empId="3" p:empName="gordon" />
+                <bean class="org.terasoluna.batch.tutorial.job01.Employee" p:empId="4" p:empName="john" />
+                <bean class="org.terasoluna.batch.tutorial.job01.Employee" p:empId="5" p:empName="alan" />
+            </list>
+        </constructor-arg>
+    </bean>
+
+    <bean id="employeeWriter" class="org.springframework.batch.infrastructure.item.file.FlatFileItemWriter"
+          p:resource="file:target/output.csv">
+        <constructor-arg>
+            <bean class="org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator"
+                  p:delimiter=",">
+                <property name="fieldExtractor">
+                    <bean class="org.springframework.batch.infrastructure.item.file.transform.BeanWrapperFieldExtractor"
+                          p:names="empId,empName"/>
+                </property>
+            </bean>
+        </constructor-arg>
+    </bean>
+
+    <batch:job id="job01" job-repository="jobRepository">
+        <batch:step id="job01.step01">
+            <batch:tasklet transaction-manager="jobTransactionManager">
+                <batch:chunk reader="employeeReader"
+                             processor="employeeProcessor"
+                             writer="employeeWriter" commit-interval="10" />
+            </batch:tasklet>
+        </batch:step>
+    </batch:job>
+
+</beans>
+----
+
+【移行後: JavaConfig】
+[source, java]
+.src\main\java\org\terasoluna\batch\tutorial\jobs\Job01Config.java
+----
+package org.terasoluna.batch.tutorial.jobs;
+
+import java.util.List;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemWriterBuilder;
+import org.springframework.batch.infrastructure.item.file.transform.BeanWrapperFieldExtractor;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator;
+import org.springframework.batch.infrastructure.item.support.ListItemReader;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.io.FileSystemResourceLoader;
+import org.springframework.core.io.WritableResource;
+import org.springframework.transaction.PlatformTransactionManager;
+
+import org.springframework.util.ClassUtils;
+import org.terasoluna.batch.tutorial.config.JobBaseContextConfig;
+import org.terasoluna.batch.tutorial.job01.Employee;
+import org.terasoluna.batch.tutorial.job01.EmployeeProcessor;
+
+@Configuration
+@Import(JobBaseContextConfig.class)
+@ComponentScan("org.terasoluna.batch.tutorial.job01")
+@MapperScan(basePackages = "org.terasoluna.batch.tutorial.job01", sqlSessionFactoryRef = "jobSqlSessionFactory")
+public class Job01Config {
+
+    @Bean
+    @StepScope
+    public ListItemReader<Employee> employeeReader() {
+        Employee employee1 = new Employee();
+        employee1.setEmpId(1);
+        employee1.setEmpName("scott");
+
+        Employee employee2 = new Employee();
+        employee2.setEmpId(2);
+        employee2.setEmpName("virgil");
+
+        Employee employee3 = new Employee();
+        employee3.setEmpId(3);
+        employee3.setEmpName("gordon");
+
+        Employee employee4 = new Employee();
+        employee4.setEmpId(4);
+        employee4.setEmpName("john");
+
+        Employee employee5 = new Employee();
+        employee5.setEmpId(5);
+        employee5.setEmpName("alan");
+
+        return new ListItemReader<>(
+                List.of(employee1, employee2, employee3, employee4, employee5));
+    }
+
+    @Bean
+    public FlatFileItemWriter<Employee> employeeWriter() {
+        DelimitedLineAggregator<Employee> lineAggregator = new DelimitedLineAggregator<>();
+        lineAggregator.setDelimiter(",");
+        BeanWrapperFieldExtractor<Employee> fieldExtractor = new BeanWrapperFieldExtractor<>();
+        fieldExtractor.setNames(new String[] { "empId", "empName" });
+        lineAggregator.setFieldExtractor(fieldExtractor);
+        FileSystemResourceLoader loader = new FileSystemResourceLoader();
+        return new FlatFileItemWriterBuilder<Employee>()
+                .name(ClassUtils.getShortName(FlatFileItemWriter.class))
+                .lineAggregator(lineAggregator)
+                .resource((WritableResource) loader.getResource(
+                        "file:target/output.csv"))
+                .build();
+    }
+
+    @Bean
+    public Step step01(JobRepository jobRepository,
+                       @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                       ListItemReader<Employee> employeeReader,
+                       EmployeeProcessor employeeProcessor,
+                       FlatFileItemWriter<Employee> employeeWriter) {
+        return new StepBuilder("job01.step01",
+                jobRepository)
+                .<Employee, Employee> chunk(10, transactionManager)
+                .reader(employeeReader)
+                .processor(employeeProcessor)
+                .writer(employeeWriter)
+                .build();
+    }
+
+    @Bean
+    public Job job01(JobRepository jobRepository,
+                     Step step01) {
+        return new JobBuilder(jobRepository)
+                .start(step01)
+                .build();
+    }
+
+}
+----
+====
+
+=== JobBuilderの名前未指定コンストラクタの追加対応
+
+{SB} 6.0.0 から ``JobBuilder`` に名前未指定コンストラクタが追加されました。 +
+このコンストラクタを使用した場合、Bean 定義時に builder へ明示的に name を渡さなければ、Bean 名が Job 名として自動的に適用されます。 +
+従来の ``new JobBuilder("jobName", jobRepository)`` 形式も引き続き利用可能であり、明示的に指定した Job 名が使用されます。
+
+この変更により、Bean 名と Job 名が同一の場合、Job 名を二重に記述する冗長な定義を省略できます。
+
+*[手順の必要なケース]*
+
+Bean 名と Job 名が同一であり、明示的に Job 名を指定する必要がない場合、本変更の適用を推奨します。 +
+ただし、JobBuilder のコンストラクタで name を指定しない場合、Bean 名が全てのバッチアプリケーション内で一意となるように設計することを推奨します。
+
+*[変更方法]*
+
+Bean 名と Job 名が重複している箇所を、以下のように名前未指定コンストラクタへ変更します。
+
+【変更前】
+[source, java]
+----
+@Bean
+public Job job(JobRepository jobRepository, Step step) {
+    return new JobBuilder("job", jobRepository)
+                .start(step)
+                .build();
+}
+----
+
+【変更後】
+[source, java]
+----
+@Bean
+public Job job(JobRepository jobRepository, Step step) {
+    return new JobBuilder(jobRepository)
+                .start(step)
+                .build();
+}
+----
+
+[NOTE]
+====
+* ``new JobBuilder(jobRepository)`` を使用した場合、Bean 名 (この例では ``job``) が Job 名として自動適用されます。
+* Bean 名と Job 名を異なる名前にする必要がある場合は、従来通り ``new JobBuilder("jobName", jobRepository)`` を使用してください。
+====
+
+=== 日時情報を扱う処理にJSR-310を利用するための対応
+日時を扱う処理は ``SimpleDateFormat`` や ``java.util.Date`` などが使われていますが、
+Java としては古い日時を扱う API より、JSR-310(Date and Time API) を使用することが推奨されています。 +
+
+https://jcp.org/en/jsr/detail?id=310[JSR-310] のページにてどちらも月を表すのにゼロインデックスを使用していることでバグの原因になっていること、
+DateTimeFormat も含めスレッドセーフではないため、マルチスレッド環境で問題を引き起こしていることが説明されています。
+そのため、JSR-310(Date and Time API) を使用するようことを推奨します。
+
+*[手順の必要なケース]*
+
+この対応は推奨です。
+
+*[変更方法]*
+
+ガイドライン上で紹介している範囲で、日時情報を扱う処理を JSR-310 へ移行する例を紹介します。
+
+例 1. +
+DTO クラスなどの日時情報を表すフィールドを、``java.util.Date`` や ``java.sql.Timestamp`` から、JSR-310 のクラス (例: ``java.time.LocalDate`` や ``java.time.LocalDateTime``) へ変更してください。
+
+【変更前】
+[source, java]
+----
+// omitted
+import java.util.Date;
+import java.sql.Timestamp;
+// omitted
+public class Customer {
+    // omitted
+    private Date date;
+    private Timestamp createDate;
+    private Timestamp updateDate;
+    // omitted
+}
+----
+
+変更後
+[source, java]
+----
+// omitted
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+// omitted
+public class Customer {
+    // omitted
+    private LocalDate date;
+    private LocalDateTime createDate;
+    private LocalDateTime updateDate;
+    // omitted
+}
+----
+
+例2. +
+文字列日時情報に変換する処理に ``SimpleDateFormat`` を使用している場合、``DateTimeFormatter`` を使用するように変更してください。
+
+【変更前】
+[source, java]
+----
+// omitted
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+// omitted
+    public UseDateSalesPlanDetail mapFieldSet(FieldSet fieldSet) throws BindException {
+        // omitted
+        DateFormat japaneseFormat = new SimpleDateFormat("yyyy年M月d日");
+        try {
+            item.setDate(japaneseFormat.parse(fieldSet.readString("date")));
+        } catch (ParseException e) {
+            // omitted
+        }
+    }
+// omitted
+----
+
+【変更後】
+[source, java]
+----
+// omitted
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+// omitted
+    public UseDateSalesPlanDetail mapFieldSet(FieldSet fieldSet) throws BindException {
+        // omitted
+        DateTimeFormatter japaneseFormat = DateTimeFormatter.ofPattern("yyyy年M月d日");
+        try {
+            item.setDate(LocalDate.parse(fieldSet.readString("date"), japaneseFormat));
+        } catch (DateTimeParseException e) {
+            // omitted
+        }
+    }
+// omitted
+----
+
+=== {SB}の一部コア機能のログレベルの変更への対応
+
+{SB} 6.0.2 では、バッチ処理のコア機能に関する一部クラスのログレベルが変更されました。 +
+ログ監視の運用を行っている場合は、監視ルールやログ出力設定の見直しが必要です。
+
+*[手順の必要なケース]*
+
+ログ監視の運用を行っている場合、この対応は推奨です。
+
+*[変更方法]*
+
+ログ監視の運用要件に応じて、以下のログレベル変更を踏まえた監視ルールの見直しや、ログ出力の設定変更を行ってください。
+
+.ログレベル変更一覧
+[%collapsible]
+====
+[cols="25,12,12,51", options="header"]
+|===
+|クラス名
+|ログレベル (変更前)
+|ログレベル (変更後)
+|メッセージ文
+
+|``org.springframework.batch.core.configuration.annotation.BatchObservabilityBeanPostProcessor``
+|WARN
+|DEBUG
+|BeanFactory is not initialized, skipping observation registry injection
+
+|``org.springframework.batch.core.configuration.annotation.BatchObservabilityBeanPostProcessor``
+|INFO
+|DEBUG
+|No Micrometer observation registry found, defaulting to ObservationRegistry.NOOP
+
+|``org.springframework.batch.core.configuration.annotation.BatchRegistrar``
+|INFO
+|DEBUG
+|Finished Spring Batch infrastructure beans configuration in %s ms.
+
+|``org.springframework.batch.core.configuration.annotation.BatchRegistrar``
+|INFO
+|DEBUG
+|Bean jobRepository already defined in the application context, skipping the registration of a jobRepository
+
+|``org.springframework.batch.core.configuration.annotation.BatchRegistrar``
+|INFO
+|DEBUG
+|Bean jobOperator already defined in the application context, skipping the registration of a jobOperator
+
+|``org.springframework.batch.core.configuration.annotation.BatchRegistrar``
+|INFO
+|DEBUG
+|Bean jobRegistrar already defined in the application context, skipping the registration of a jobRegistrar
+
+|``org.springframework.batch.core.job.AbstractJob``
+|INFO
+|DEBUG
+|No ObservationRegistry has been set, defaulting to ObservationRegistry NOOP
+
+|``org.springframework.batch.core.launch.support.JobOperatorFactoryBean``
+|INFO
+|DEBUG
+|No JobRegistry has been set, defaulting to a MapJobRegistry populated with jobs defined in the application context.
+
+|``org.springframework.batch.core.launch.support.JobOperatorFactoryBean``
+|INFO
+|DEBUG
+|No transaction manager has been set, defaulting to ResourcelessTransactionManager.
+
+|``org.springframework.batch.core.launch.support.JobOperatorFactoryBean``
+|INFO
+|DEBUG
+|No TaskExecutor has been set, defaulting to synchronous executor.
+
+|``org.springframework.batch.core.launch.support.TaskExecutorJobOperator``
+|INFO
+|DEBUG
+|No ObservationRegistry has been set, defaulting to ObservationRegistry NOOP
+
+|``org.springframework.batch.core.repository.support.JobRepositoryFactoryBean``
+|INFO
+|DEBUG
+|No database type set, using meta data indicating: [データベース型]
+
+|``org.springframework.batch.core.step.AbstractStep``
+|INFO
+|DEBUG
+|No ObservationRegistry has been set, defaulting to ObservationRegistry NOOP
+
+|``org.springframework.batch.core.step.builder.SimpleStepBuilder``
+|INFO
+|DEBUG
+|Setting commit interval to default value ([デフォルト値])
+
+|``org.springframework.batch.core.step.tasklet.TaskletStep``
+|INFO
+|DEBUG
+|No transaction manager has been set. Defaulting to ResourcelessTransactionManager.
+|===
+====
+
+=== MultiResourceItemWriterのitemCountLimitPerResourceがchunkSize/commit-intervalの影響を受けなくなったことによる対応
+
+https://terasoluna-batch.github.io/guideline/5.7.0.RELEASE/ja/single_index.html#Ch05_FileAccess_HowToUse_MultiFile_Output[{batch5_guide}の 5.7.0] で記載されているように、ファイルレコードの出力上限数である ``itemCountLimitPerResource`` で出力件数を制御したい場合は、``chunkSize/commit-interval`` の値を同数または約数にしなければならない制約がなくなりました。
+
+*[手順の必要なケース]*
+
+この対応は任意です。 +
+以下のような仕様変更が起こるので、必要に応じて修正してください。
+
+例： +
+入力データ全部で 10 件あり、``itemCountLimitPerResource=4``, ``commit-interval=5`` の場合 +
+【{batch5_shortname} Framework 5.7.0】
+
+* 1 ファイル目のレコードの出力件数は 5 件になる
+* 2 ファイル目のレコードの出力件数は 5 件になる
+
+【{batch5_shortname} Framework 5.8.0】
+
+* 1 ファイル目のレコードの出力件数は 4 件になる
+* 2 ファイル目のレコードの出力件数は 4 件になる
+* 3 ファイル目のレコードの出力件数は 2 件になる
+
+*[変更方法 (JavaConfig の場合)]*
+
+``chunkSize`` に考慮せず、``MultiResourceItemWriter`` クラスの ``itemCountLimitPerResource`` フィールドに、ファイルへの出力件数の上限を設定してください。
+
+例 1. +
+``itemCountLimitPerResource=4``、``chunkSize=5``, 希望する出力件数の上限が 5 件だったとき、 +
+``itemCountLimitPerResource=5`` に変更 (``chunkSize`` は考慮不要)
+
+【変更前】
+[source, java]
+----
+@Bean
+@StepScope
+public MultiResourceItemWriter<Customer> multiResourceItemWriter(
+        @Value("#{jobParameters['outputDir']}") File outputDir,
+        CustomerListResourceSuffixCreator customerListResourceSuffixCreator,
+        FlatFileItemWriter<Customer> writer) {
+    return new MultiResourceItemWriterBuilder<Customer>()
+            // omitted
+            .itemCountLimitPerResource(4)
+            .build();
+}
+
+@Bean
+public Step step01(JobRepository jobRepository,
+                   @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                   MyBatisCursorItemReader<Customer> reader,
+                   MultiResourceItemWriter<Customer> multiResourceItemWriter) {
+    return new StepBuilder("jobWriteMultipleCsv.step01",
+            jobRepository)
+            .<Customer, Customer> chunk(5, transactionManager)
+            // omitted
+            .build();
+}
+----
+
+【変更後】
+[source, java]
+----
+@Bean
+@StepScope
+public MultiResourceItemWriter<Customer> multiResourceItemWriter(
+        @Value("#{jobParameters['outputDir']}") File outputDir,
+        CustomerListResourceSuffixCreator customerListResourceSuffixCreator,
+        FlatFileItemWriter<Customer> writer) {
+    return new MultiResourceItemWriterBuilder<Customer>()
+            // omitted
+            .itemCountLimitPerResource(5)
+            .build();
+}
+
+@Bean
+public Step step01(JobRepository jobRepository,
+                   @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                   MyBatisCursorItemReader<Customer> reader,
+                   MultiResourceItemWriter<Customer> multiResourceItemWriter) {
+    return new StepBuilder("jobWriteMultipleCsv.step01",
+            jobRepository)
+            .<Customer, Customer> chunk(5, transactionManager)
+            // omitted
+            .build();
+}
+----
+
+*[変更方法 (XMLConfig の場合)]*
+
+``commit-interval`` に考慮せず、``MultiResourceItemWriter`` クラスの ``itemCountLimitPerResource`` フィールドに、ファイルへの出力件数の上限を設定してください。
+
+例 1. +
+``itemCountLimitPerResource=4``、``commit-interval=5``, 希望する出力件数の上限が 5 件だったとき、 +
+``itemCountLimitPerResource=5`` に変更 (``commit-interval`` は考慮不要)
+
+【変更前】
+[source, xml]
+----
+<bean id="multiResourceItemWriter" class="org.springframework.batch.infrastructure.item.file.MultiResourceItemWriter" scope="step">
+      <!-- omitted -->
+      <property name="itemCountLimitPerResource" value="4"/>
+</bean>
+
+<batch:job id="jobWriteMultipleCsv" job-repository="jobRepository">
+    <batch:step id="jobWriteMultipleCsv.step01">
+        <batch:tasklet transaction-manager="jobTransactionManager">
+            <batch:chunk reader="reader"
+                         writer="multiResourceItemWriter" commit-interval="5"/>
+        </batch:tasklet>
+    </batch:step>
+    <!-- omitted -->
+</batch:job>
+----
+
+【変更後】
+[source, xml]
+----
+<bean id="multiResourceItemWriter" class="org.springframework.batch.infrastructure.item.file.MultiResourceItemWriter" scope="step">
+      <!-- omitted -->
+      <property name="itemCountLimitPerResource" value="5"/>
+</bean>
+
+<batch:job id="jobWriteMultipleCsv" job-repository="jobRepository">
+    <batch:step id="jobWriteMultipleCsv.step01">
+        <batch:tasklet transaction-manager="jobTransactionManager">
+            <batch:chunk reader="reader"
+                         writer="multiResourceItemWriter" commit-interval="5"/>
+        </batch:tasklet>
+    </batch:step>
+    <!-- omitted -->
+</batch:job>
+----
+
+=== StepExecutionのgetSummary()の出力仕様変更対応
+
+``StepExecution#getSummary()`` の出力フォーマットにバグがあり、修正されました。
+
+出力フォーマット (バグ修正前)： +
+``name``, ``status``, ``exitStatus``, ``readCount``, ``filterCount``, ``writeCount`` ``readSkipCount``, ``writeSkipCount``, ``processSkipCount``, ``commitCount``, ``rollbackCount``
+
+``writeCount`` と ``readSkipCount`` の間にカンマ (``,``) がありません。
+
+出力フォーマット (バグ修正後)： +
+``name``, ``status``, ``exitStatus``, ``readCount``, ``filterCount``, ``writeCount``, ``readSkipCount``, ``writeSkipCount``, ``processSkipCount``, ``commitCount``, ``rollbackCount``
+
+``writeCount`` と ``readSkipCount`` の間にカンマ (``,``) が追加されました。
+
+*[手順の必要なケース]*
+
+対応が任意となります。 +
+``stepExecution#getSummary()`` を利用している場合、影響有無を確認して対応してください。
+
+*[変更方法]*
+
+``StepExecution#getSummary()`` の出力フォーマットが変更されたことに伴い、出力されるログ文字列を加工している場合は、加工ロジックを修正してください。
+
+== ガイドライン上の軽微な修正
+
+ガイドラインに軽微な修正を行いました。 +
+通常のアプリケーションプロジェクトではこれらの修正は必要ないと思われるため、移行ガイドラインの手順からは外していますが、必要に応じてご参照ください。
+
+=== SpringのMessageSourceにLocaleをnullとして渡した場合のNullPointerExceptionへの対応
+
+メッセージ解決時に Locale として ``null`` を渡した場合、``NullPointerException`` が発生することがありました。 +
+これに対し、``messageSource.getMessage(fieldError, null)`` を ``messageSource.getMessage(fieldError, Locale.getDefault())`` に変更しました。
+
+*[手順の必要なケース]*
+
+この対応は任意です。
+
+*[変更方法]*
+
+``null`` を渡していた箇所を、``Locale.getDefault()`` を渡すように変更してください。
+
+【変更前】
+[source, java]
+----
+messageSource.getMessage(fieldError, null)
+----
+
+【変更後】
+[source, java]
+----
+messageSource.getMessage(fieldError, Locale.getDefault())
+----
+
+== ビルド環境再利用時の注意点
+
+依存関係を含むライブラリが配置される lib ディレクトリに、旧バージョンの jar を残しておかないように削除してください。 +
+(誤った依存関係になったり、不要になった jar を移行後に残すことを防ぐため)
+
+依存ライブラリを更新するために以下の操作を行ってください。
+
+プロジェクトのトップディレクトリに移動し、以下のコマンドを発行する。
+
+[source,console]
+.lib ディレクトリの削除 (Windows)
+----
+$ del /s /q lib/*
+----
+
+[source,console]
+.lib ディレクトリの削除 (Bash)
+----
+$ rm -r ./lib/*
+----
+
+[source,console]
+.ビルド (Windows/Bash)
+----
+$ mvn clean dependency:copy-dependencies -DoutputDirectory=lib package
+----
+
+上記コマンドにより、以下が生成される。
+
+* <カレントディレクトリ>/target/[artifactId]-[version].jar
+
+** 作成したバッチアプリケーションの Jar が生成される
+
+* <カレントディレクトリ>/lib/(依存 Jar ファイル)
+
+** 依存する Jar ファイル一式がコピーされる
+
+試験環境や商用環境へ配備する際は、上記の Jar ファイルで既存の依存ライブラリを更新する。
